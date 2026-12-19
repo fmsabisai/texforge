@@ -25,7 +25,6 @@ export interface Project {
   mainFile: string;
   compilerEngine: Engine;
   haltOnError?: boolean;
-  outputPath?: string | null;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -36,7 +35,8 @@ export interface ProjectFile {
   name: string;
   type: 'text' | 'binary';
   content?: string;
-  storagePath?: string | null;
+  /** Number of Bytes chunks in the chunks subcollection (binary or very large text). */
+  chunks?: number;
   size?: number;
   updatedAt?: Timestamp;
 }
@@ -56,8 +56,8 @@ export interface CompileResult {
   engine?: Engine;
   mainFile?: string;
   durationMs?: number;
-  pdf: string | null;
-  synctex: string | null;
+  pdf: Uint8Array | null;
+  synctex: Uint8Array | null;
   errors: Diagnostic[];
   warnings: Diagnostic[];
   log: string;
@@ -84,5 +84,5 @@ export function isTextPath(path: string) {
   return TEXT_EXTENSIONS.includes(ext) || !path.includes('.');
 }
 
-/** Text files above this size are stored in Cloud Storage instead of Firestore. */
+/** Text files above this size are stored as chunks instead of inline. */
 export const MAX_INLINE_TEXT = 700_000;

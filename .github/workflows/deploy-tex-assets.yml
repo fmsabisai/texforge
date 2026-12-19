@@ -1,0 +1,52 @@
+name: Publish TeX Live WASM assets (GitHub Pages)
+
+# The in-browser TeX Live 2026 engine (BusyTeX, ~670 MB) is served from GitHub
+# Pages, which is free, CORS-enabled and keeps the large downloads off Firebase.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-tex-assets.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: { group: pages, cancel-in-progress: false }
+
+env:
+  BUSYTEX_VERSION: '1.4.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Download BusyTeX assets
+        run: |
+          mkdir -p _site
+          npx -y texlyre-busytex@${BUSYTEX_VERSION} download-assets ./_site
+          ls -la _site/busytex
+          du -sh _site
+      - name: Landing page
+        run: |
+          cat > _site/index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><title>TeXForge TeX Live assets</title>
+          <body style="font-family:system-ui;max-width:40rem;margin:3rem auto">
+          <h1>TeXForge: TeX Live 2026 WebAssembly assets</h1>
+          <p>Engine and package bundles used by <a href="https://texforge-studio.web.app">TeXForge</a> to compile LaTeX in your browser.</p>
+          <p>Built from <a href="https://github.com/TeXlyre/texlyre-busytex">TeXlyre BusyTeX</a> (AGPL-3.0-or-later) on <a href="https://github.com/busytex/busytex">BusyTeX</a> (MIT) and TeX Live (various free licenses).</p>
+          HTML
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

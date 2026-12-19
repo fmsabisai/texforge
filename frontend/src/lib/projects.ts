@@ -12,10 +12,12 @@ import {
   where,
   serverTimestamp,
   writeBatch,
+  Bytes,
+  orderBy,
+  documentId,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getBytes, deleteObject, listAll } from 'firebase/storage';
 import type { User } from 'firebase/auth';
-import { db, storage } from './firebase';
+import { db } from './firebase';
 import { MAX_INLINE_TEXT, isTextPath, type Engine, type Project, type ProjectFile, type Role } from './types';
 
 export interface NewFile {
@@ -83,7 +85,6 @@ export async function createProject(
     mainFile,
     compilerEngine: opts.engine || 'pdflatex',
     haltOnError: false,
-    outputPath: null,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -100,11 +101,9 @@ export async function readAllFiles(pid: string): Promise<NewFile[]> {
   const snap = await getDocs(filesCol(pid));
   const out: NewFile[] = [];
   for (const d of snap.docs) {
-    const f = d.data() as ProjectFile;
-    if (f.storagePath) {
-      const buf = new Uint8Array(await getBytes(ref(storage, f.storagePath)));
-      out.push(f.type === 'text' ? { path: f.path, content: new TextDecoder().decode(buf) } : { path: f.path, data: buf });
-    } else out.push({ path: f.path, content: f.content || '' });
+    const f = { id: d.id, ...d.data() } as ProjectFile;
+    if (f.type === 'binary') out.push({ path: f.path, data: await loadBinary(pid, f) });
+    else out.push({ path: f.path, content: await loadTextContent(pid, f) });
   }
   return out;
 }
@@ -116,6 +115,7 @@ export async function duplicateProject(user: User, p: Project) {
 
 export async function deleteProject(pid: string) {
   const snap = await getDocs(filesCol(pid));
+  for (const d of snap.docs) await deleteChunks(pid, d.id, 0);
   let batch = writeBatch(db);
   let n = 0;
   for (const d of snap.docs) {
@@ -126,16 +126,7 @@ export async function deleteProject(pid: string) {
     }
   }
   await batch.commit();
-  try {
-    const all = await listAll(ref(storage, `projects/${pid}`));
-    const walk = async (lst: typeof all): Promise<void> => {
-      await Promise.all(lst.items.map((i) => deleteObject(i).catch(() => {})));
-      for (const pfx of lst.prefixes) await walk(await listAll(pfx));
-    };
-    await walk(all);
-  } catch {
-    /* nothing stored */
-  }
+  await idbDelete(pid).catch(() => {});
   await deleteDoc(doc(db, 'projects', pid));
 }
 
@@ -154,6 +145,53 @@ export function watchFiles(pid: string, cb: (files: ProjectFile[]) => void, onEr
   );
 }
 
+// Binary files and very large text files are stored as ~900 KB Bytes chunks in
+// projects/{pid}/files/{fid}/chunks/{i} (Cloud Storage needs a paid plan).
+const CHUNK = 900_000;
+const chunksCol = (pid: string, fid: string) => collection(db, 'projects', pid, 'files', fid, 'chunks');
+
+async function writeChunks(pid: string, fid: string, data: Uint8Array, oldCount = 0): Promise<number> {
+  const n = Math.max(1, Math.ceil(data.byteLength / CHUNK));
+  let batch = writeBatch(db);
+  let bytesInBatch = 0;
+  for (let i = 0; i < n; i++) {
+    const part = data.subarray(i * CHUNK, (i + 1) * CHUNK);
+    // Batches are capped at ~10 MiB of payload; commit early for big files.
+    if (bytesInBatch + part.byteLength > 8_000_000) {
+      await batch.commit();
+      batch = writeBatch(db);
+      bytesInBatch = 0;
+    }
+    batch.set(doc(chunksCol(pid, fid), String(i).padStart(5, '0')), { data: Bytes.fromUint8Array(part) });
+    bytesInBatch += part.byteLength;
+  }
+  await batch.commit();
+  if (oldCount > n) await deleteChunks(pid, fid, n);
+  return n;
+}
+
+async function readChunks(pid: string, fid: string): Promise<Uint8Array> {
+  const snap = await getDocs(query(chunksCol(pid, fid), orderBy(documentId())));
+  const parts = snap.docs.map((d) => (d.data().data as Bytes).toUint8Array());
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.byteLength, 0));
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.byteLength;
+  }
+  return out;
+}
+
+async function deleteChunks(pid: string, fid: string, from: number) {
+  const snap = await getDocs(chunksCol(pid, fid));
+  const victims = snap.docs.filter((d) => Number(d.id) >= from);
+  for (let i = 0; i < victims.length; i += 400) {
+    const batch = writeBatch(db);
+    victims.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+}
+
 export async function createFile(pid: string, f: NewFile): Promise<string> {
   const path = f.path.replace(/\\/g, '/').replace(/^\/+/, '');
   const fref = doc(filesCol(pid));
@@ -161,17 +199,15 @@ export async function createFile(pid: string, f: NewFile): Promise<string> {
   if (text) {
     const content = f.content ?? '';
     if (content.length > MAX_INLINE_TEXT) {
-      const storagePath = `projects/${pid}/files/${fref.id}/${baseName(path)}`;
-      await uploadBytes(ref(storage, storagePath), new TextEncoder().encode(content), { contentType: 'text/plain' });
-      await setDoc(fref, { path, name: baseName(path), type: 'text', storagePath, size: content.length, updatedAt: serverTimestamp() });
+      const chunks = await writeChunks(pid, fref.id, new TextEncoder().encode(content));
+      await setDoc(fref, { path, name: baseName(path), type: 'text', content: null, chunks, size: content.length, updatedAt: serverTimestamp() });
     } else {
-      await setDoc(fref, { path, name: baseName(path), type: 'text', content, storagePath: null, size: content.length, updatedAt: serverTimestamp() });
+      await setDoc(fref, { path, name: baseName(path), type: 'text', content, chunks: 0, size: content.length, updatedAt: serverTimestamp() });
     }
   } else {
     const data = f.data || new Uint8Array();
-    const storagePath = `projects/${pid}/files/${fref.id}/${baseName(path)}`;
-    await uploadBytes(ref(storage, storagePath), data);
-    await setDoc(fref, { path, name: baseName(path), type: 'binary', storagePath, size: data.byteLength, updatedAt: serverTimestamp() });
+    const chunks = await writeChunks(pid, fref.id, data);
+    await setDoc(fref, { path, name: baseName(path), type: 'binary', chunks, size: data.byteLength, updatedAt: serverTimestamp() });
   }
   return fref.id;
 }
@@ -179,27 +215,30 @@ export async function createFile(pid: string, f: NewFile): Promise<string> {
 export async function saveTextFile(pid: string, file: ProjectFile, content: string) {
   const fref = doc(db, 'projects', pid, 'files', file.id);
   if (content.length > MAX_INLINE_TEXT) {
-    const storagePath = file.storagePath || `projects/${pid}/files/${file.id}/${file.name}`;
-    await uploadBytes(ref(storage, storagePath), new TextEncoder().encode(content), { contentType: 'text/plain' });
-    await updateDoc(fref, { storagePath, content: null, size: content.length, updatedAt: serverTimestamp() });
+    const chunks = await writeChunks(pid, file.id, new TextEncoder().encode(content), file.chunks || 0);
+    await updateDoc(fref, { chunks, content: null, size: content.length, updatedAt: serverTimestamp() });
   } else {
-    await updateDoc(fref, { content, size: content.length, updatedAt: serverTimestamp() });
-    if (file.storagePath) {
-      await deleteObject(ref(storage, file.storagePath)).catch(() => {});
-      await updateDoc(fref, { storagePath: null });
-    }
+    await updateDoc(fref, { content, chunks: 0, size: content.length, updatedAt: serverTimestamp() });
+    if (file.chunks) await deleteChunks(pid, file.id, 0);
   }
   await updateDoc(doc(db, 'projects', pid), { updatedAt: serverTimestamp() });
 }
 
-export async function loadTextContent(file: ProjectFile): Promise<string> {
-  if (!file.storagePath) return file.content || '';
-  return new TextDecoder().decode(await getBytes(ref(storage, file.storagePath)));
+export async function loadTextContent(pid: string, file: ProjectFile): Promise<string> {
+  if (!file.chunks) return file.content || '';
+  return new TextDecoder().decode(await readChunks(pid, file.id));
 }
 
-export async function loadBinary(file: ProjectFile): Promise<Uint8Array> {
-  if (!file.storagePath) return new TextEncoder().encode(file.content || '');
-  return new Uint8Array(await getBytes(ref(storage, file.storagePath)));
+const binaryCache = new Map<string, { at: unknown; data: Uint8Array }>();
+
+export async function loadBinary(pid: string, file: ProjectFile): Promise<Uint8Array> {
+  if (!file.chunks) return new TextEncoder().encode(file.content || '');
+  const stamp = file.updatedAt?.toMillis?.() ?? file.size;
+  const hit = binaryCache.get(file.id);
+  if (hit && hit.at === stamp) return hit.data;
+  const data = await readChunks(pid, file.id);
+  binaryCache.set(file.id, { at: stamp, data });
+  return data;
 }
 
 export async function renameFile(pid: string, file: ProjectFile, newPath: string) {
@@ -208,22 +247,44 @@ export async function renameFile(pid: string, file: ProjectFile, newPath: string
 }
 
 export async function deleteFile(pid: string, file: ProjectFile) {
-  if (file.storagePath) await deleteObject(ref(storage, file.storagePath)).catch(() => {});
+  if (file.chunks) await deleteChunks(pid, file.id, 0);
   await deleteDoc(doc(db, 'projects', pid, 'files', file.id));
 }
 
-// ---------- output cache ----------
+// ---------- output cache (this browser only, IndexedDB) ----------
 
-export async function cacheOutputPdf(pid: string, pdf: Uint8Array) {
-  const path = `projects/${pid}/output/output.pdf`;
-  await uploadBytes(ref(storage, path), pdf, { contentType: 'application/pdf' });
-  await updateDoc(doc(db, 'projects', pid), { outputPath: path });
+function idb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open('texforge-output', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pdf');
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
 }
 
-export async function loadCachedPdf(p: Project): Promise<Uint8Array | null> {
-  if (!p.outputPath) return null;
+async function idbDelete(key: string) {
+  const d = await idb();
+  d.transaction('pdf', 'readwrite').objectStore('pdf').delete(key);
+}
+
+export async function cacheOutputPdf(pid: string, pdf: Uint8Array) {
+  const d = await idb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction('pdf', 'readwrite');
+    tx.objectStore('pdf').put(pdf, pid);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function loadCachedPdf(pid: string): Promise<Uint8Array | null> {
   try {
-    return new Uint8Array(await getBytes(ref(storage, p.outputPath)));
+    const d = await idb();
+    return await new Promise((resolve) => {
+      const r = d.transaction('pdf').objectStore('pdf').get(pid);
+      r.onsuccess = () => resolve((r.result as Uint8Array) || null);
+      r.onerror = () => resolve(null);
+    });
   } catch {
     return null;
   }

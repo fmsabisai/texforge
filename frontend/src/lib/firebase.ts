@@ -10,7 +10,6 @@ import {
   setPersistence,
 } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 
 const env = import.meta.env;
 
@@ -29,13 +28,12 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
-export const storage = getStorage(app);
 
 /** Running inside the Tauri desktop shell (WebView2)? */
 export const isDesktopApp =
   typeof window !== 'undefined' && ('__TEXFORGE_DESKTOP__' in window || '__TAURI_INTERNALS__' in window);
 
-/** Compile API base: direct Cloud Run URL (300 s timeout), else Hosting's /api rewrite. */
+/** Optional self-hosted TeX Live server. Empty = compile in the browser (WASM). */
 export const COMPILER_URL: string = (env.VITE_COMPILER_URL || '').replace(/\/$/, '');
 export const GITHUB_REPO: string = env.VITE_GITHUB_REPO || 'fmsabisai/texforge';
 

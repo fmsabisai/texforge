@@ -17,7 +17,9 @@ import {
   watchFiles,
   watchProject,
 } from '../lib/projects';
-import { compileProject, b64ToBytes } from '../lib/compile';
+import { compileProject } from '../lib/compile';
+import { texEngine, type Status } from '../lib/texEngine';
+import { COMPILER_URL } from '../lib/firebase';
 import { parseSyncTex, pdfToSource, sourceToPdf, type SyncTex } from '../lib/synctex';
 import { insertBlock, insertText } from '../lib/latex';
 import { NEW_FILE_SNIPPETS } from '../lib/templates';
@@ -56,6 +58,14 @@ export default function Editor() {
   const [target, setTarget] = useState<ProjectFile | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [engine, setEngine] = useState<Status>(texEngine.status);
+
+  // Start downloading the in-browser TeX Live as soon as a project opens.
+  useEffect(() => {
+    const unsub = texEngine.subscribe(setEngine);
+    if (!COMPILER_URL) texEngine.init().catch(() => {});
+    return () => { unsub(); };
+  }, []);
 
   const editor = useRef<EditorApi>(null);
   const pdfApi = useRef<PdfApi>(null);
@@ -82,7 +92,7 @@ export default function Editor() {
   useEffect(() => {
     if (!project || loadedCache.current) return;
     loadedCache.current = true;
-    loadCachedPdf(project).then((d) => d && setPdf((cur) => cur || d));
+    loadCachedPdf(projectId).then((d) => d && setPdf((cur) => cur || d));
   }, [project]);
 
   // Open the main file on first load.
@@ -96,7 +106,7 @@ export default function Editor() {
   // Remote changes (collaborators) flow into clean buffers.
   useEffect(() => {
     for (const f of files) {
-      if (f.type !== 'text' || f.storagePath || dirty.has(f.id) || !buffers.current.has(f.id)) continue;
+      if (f.type !== 'text' || f.chunks || dirty.has(f.id) || !buffers.current.has(f.id)) continue;
       const remote = f.content ?? '';
       if (remote !== saved.current.get(f.id)) {
         saved.current.set(f.id, remote);
@@ -116,7 +126,7 @@ export default function Editor() {
           return null;
         });
         if (IMAGE_RE.test(f.path)) {
-          const bytes = await loadBinary(f);
+          const bytes = await loadBinary(projectId, f);
           const mime = f.path.toLowerCase().endsWith('.svg') ? 'image/svg+xml' : '';
           setImageUrl(URL.createObjectURL(new Blob([bytes], mime ? { type: mime } : {})));
         }
@@ -125,13 +135,13 @@ export default function Editor() {
       setImageUrl(null);
       let text = buffers.current.get(f.id);
       if (text === undefined) {
-        text = await loadTextContent(f);
+        text = await loadTextContent(projectId, f);
         buffers.current.set(f.id, text);
         saved.current.set(f.id, text);
       }
       editor.current?.open(f.id, text, { readOnly: !canEdit, plain: !/\.(tex|sty|cls|ltx|bib|dtx|bbx|cbx|def)$/i.test(f.path) });
     },
-    [canEdit],
+    [canEdit, projectId],
   );
 
   // Re-open with the right read-only state once the role is known.
@@ -176,22 +186,28 @@ export default function Editor() {
     const ctrl = new AbortController();
     compileAbort.current = ctrl;
     setCompiling(true);
-    const overrides: Record<string, string> = {};
-    for (const [id, text] of buffers.current) {
-      const f = filesRef.current.find((x) => x.id === id);
-      if (f && text !== saved.current.get(id)) overrides[f.path] = text;
-    }
     saveAll();
     try {
-      const r = await compileProject(
-        { projectId, mainFile: project.mainFile, engine: project.compilerEngine, haltOnError: !!project.haltOnError, overrides },
-        ctrl.signal,
+      // Gather every file: live editor buffers for text, cached bytes for binaries.
+      const all = await Promise.all(
+        filesRef.current.map(async (f) => {
+          if (f.type === 'binary') return { path: f.path, data: await loadBinary(projectId, f) };
+          let text = buffers.current.get(f.id);
+          if (text === undefined) {
+            text = await loadTextContent(projectId, f);
+            buffers.current.set(f.id, text);
+            saved.current.set(f.id, text);
+          }
+          return { path: f.path, content: text };
+        }),
       );
+      if (ctrl.signal.aborted) return;
+      const r = await compileProject({ files: all, mainFile: project.mainFile, engine: project.compilerEngine, haltOnError: !!project.haltOnError });
+      if (ctrl.signal.aborted) return;
       setResult(r);
       if (r.pdf) {
-        const bytes = b64ToBytes(r.pdf);
-        setPdf(bytes);
-        if (canEdit) cacheOutputPdf(projectId, bytes).catch(() => {});
+        setPdf(r.pdf);
+        cacheOutputPdf(projectId, r.pdf).catch(() => {});
       }
       synctex.current = r.synctex ? await parseSyncTex(r.synctex) : null;
       if (r.errors.length || !r.ok) {
@@ -206,7 +222,7 @@ export default function Editor() {
     } finally {
       if (compileAbort.current === ctrl) setCompiling(false);
     }
-  }, [project, projectId, canEdit, saveAll]);
+  }, [project, projectId, saveAll]);
 
   const compileRef = useRef(compile);
   compileRef.current = compile;
@@ -392,6 +408,17 @@ export default function Editor() {
         </div>
       </header>
 
+      {!COMPILER_URL && engine.phase !== 'ready' && engine.phase !== 'idle' && (
+        <div className={cx('flex items-center gap-3 border-b px-3 py-1.5 text-xs', engine.phase === 'error' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300' : 'border-brand-100 bg-brand-50 text-brand-800 dark:border-slate-800 dark:bg-slate-900 dark:text-brand-100')} role="status">
+          {engine.phase === 'error' ? '⚠' : <Spinner className="h-3.5 w-3.5" />}
+          <span>{engine.message}</span>
+          {engine.percent !== undefined && engine.phase !== 'error' && (
+            <span className="h-1.5 w-48 overflow-hidden rounded-full bg-brand-100 dark:bg-slate-800"><span className="block h-full bg-brand-600 transition-all" style={{ width: `${engine.percent}%` }} /></span>
+          )}
+          {engine.phase === 'loading' && <span className="text-slate-500">This happens only once. TeX Live is then cached in this browser.</span>}
+          {engine.phase === 'error' && <button className="underline" onClick={() => texEngine.init().catch(() => {})}>Retry</button>}
+        </div>
+      )}
       <PanelGroup direction="horizontal" autoSaveId="texforge-layout" className="flex-1">
         <Panel defaultSize={16} minSize={10} collapsible className="border-r border-slate-200 dark:border-slate-800">
           <FileTree
@@ -446,7 +473,7 @@ export default function Editor() {
               <div>
                 <p className="text-base font-medium">Your PDF will appear here</p>
                 <p className="mt-1 text-sm">Press <kbd className="rounded border px-1">Ctrl</kbd>+<kbd className="rounded border px-1">Enter</kbd> or click <strong>Compile</strong>.</p>
-                <p className="mt-1 text-xs">The first compile of the day can take ~20 s while the TeX Live server wakes up.</p>
+                <p className="mt-1 text-xs">TeX Live runs inside your browser. The first compile downloads about 120 MB once. Documents that use TikZ, pgfplots or biblatex fetch a larger bundle the first time.</p>
               </div>
             }
           />

@@ -317,8 +317,9 @@ export function SettingsModal({
         Stop at the first error (otherwise TeXForge keeps going and still gives you a PDF)
       </label>
       <p className="mb-5 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-        TeX Live (full) runs through <strong>latexmk</strong>. It reruns LaTeX, BibTeX/Biber and makeindex as often as needed.
-        minted works through restricted shell-escape. Compiles may run for up to 5 minutes.
+        TeX Live 2026 runs in your browser (WebAssembly). TeXForge runs BibTeX or Biber and makeindex automatically
+        and reruns LaTeX until references settle. Shell-escape packages such as minted don't work in the browser.
+        Use <code>listings</code> instead.
       </p>
       <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Editor (just for you)</h3>
       <Field label={`Font size: ${prefs.editorFontSize}px`}>

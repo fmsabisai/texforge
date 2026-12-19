@@ -91,7 +91,7 @@ export default function Download() {
         </div>
         <p className="mt-6 text-sm text-slate-500">
           The installers aren't code-signed yet. If Windows SmartScreen warns you, choose <em>More info → Run anyway</em>.
-          The desktop app needs WebView2, which ships with Windows 11. Compiles still run on the TeXForge cloud compiler.
+          The desktop app needs WebView2, which ships with Windows 11. Like the web app, it compiles on your own PC.
         </p>
       </main>
     </div>

@@ -1,7 +1,6 @@
 // Minimal SyncTeX reader: enough for "PDF -> source" (double-click) and
 // "source -> PDF" (jump button). Coordinates are returned in PDF points with
 // the origin at the top-left of the page.
-import { b64ToBytes } from './compile';
 
 interface Rec {
   page: number;
@@ -20,9 +19,9 @@ export interface SyncTex {
 
 const SP_PER_BP = 65781.76; // scaled points per big point
 
-export async function parseSyncTex(b64gz: string): Promise<SyncTex | null> {
+export async function parseSyncTex(gz: Uint8Array): Promise<SyncTex | null> {
   try {
-    const stream = new Blob([b64ToBytes(b64gz)]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
     const text = await new Response(stream).text();
     return parseText(text);
   } catch {
@@ -44,7 +43,7 @@ function parseText(text: string): SyncTex {
     const c = line[0];
     if (line.startsWith('Input:')) {
       const m = line.match(/^Input:(\d+):(.*)$/);
-      if (m) inputs.set(Number(m[1]), m[2].replace(/^\.\//, '').replace(/\/\.\//g, '/'));
+      if (m) inputs.set(Number(m[1]), normalisePath(m[2]));
       continue;
     }
     if (line.startsWith('Unit:')) { unit = Number(line.slice(5)) || 1; continue; }
@@ -102,4 +101,11 @@ export function sourceToPdf(st: SyncTex, file: string, line: number): { page: nu
     if (d < bestD) { bestD = d; best = r; }
   }
   return best ? { page: best.page, x: best.x, y: best.y - (best.h || 0) } : null;
+}
+
+/** "/home/web_user/project/./chapters/a.tex" -> "chapters/a.tex" */
+function normalisePath(p: string) {
+  const i = p.lastIndexOf('/./');
+  if (i >= 0) return p.slice(i + 3);
+  return p.replace(/^\.\//, '');
 }

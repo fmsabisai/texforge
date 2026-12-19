@@ -171,7 +171,7 @@ Summarise your findings here.
 \\usepackage{graphicx}
 \\usepackage{booktabs}
 \\usepackage{setspace}
-\\usepackage[backend=biber,style=apa]{biblatex}
+\\usepackage[backend=biber,style=authoryear]{biblatex}
 \\addbibresource{references.bib}
 \\usepackage{hyperref}
 \\onehalfspacing

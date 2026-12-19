@@ -28,7 +28,7 @@ jobs:
             runner: windows-11-arm
     runs-on: ${{ matrix.runner }}
     env:
-      TEXFORGE_URL: ${{ vars.TEXFORGE_URL }}
+      TEXFORGE_URL: https://texforge-studio.web.app/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +65,7 @@ jobs:
             | Snapdragon X / ARM64 | `TeXForge_*_arm64-setup.exe` or `TeXForge_*_arm64_en-US.msi` |
 
             The installers aren't code-signed yet. If SmartScreen warns you, choose **More info → Run anyway**.
-            You can also install the web app straight from Edge or Chrome.
+            You can also install the web app straight from Edge or Chrome. LaTeX compiles on your own PC (TeX Live 2026 in WebView2).
           releaseDraft: false
           prerelease: false
           args: --target ${{ matrix.target }}

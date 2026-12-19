@@ -1,20 +1,24 @@
-name: Deploy web app (Firebase Hosting + rules)
+name: Deploy web app (Firebase Hosting + Firestore rules)
 
+# Free on the Spark plan. Needs the repository secret FIREBASE_SERVICE_ACCOUNT
+# (Firebase console → Project settings → Service accounts → Generate new private key).
+# Without it this workflow only builds.
 on:
   push:
     branches: [main]
-    paths: ['frontend/**', 'firebase.json', 'firestore.rules', 'storage.rules', 'firestore.indexes.json', '.github/workflows/deploy-web.yml']
+    paths: ['frontend/**', 'firebase.json', 'firestore.rules', 'firestore.indexes.json', '.github/workflows/deploy-web.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency: { group: deploy-web, cancel-in-progress: false }
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,8 +27,14 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-      - uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_DEPLOY_SA }}
-      - run: npx -y firebase-tools@latest deploy --only hosting,firestore,storage --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
+      - name: Deploy to Firebase
+        if: env.HAS_SA == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@latest deploy --only hosting,firestore --project texforge-studio --non-interactive --force
+      - name: Skipped deploy
+        if: env.HAS_SA != 'true'
+        run: echo "::notice::FIREBASE_SERVICE_ACCOUNT secret not set. Built only. Deploy locally with 'firebase deploy'."

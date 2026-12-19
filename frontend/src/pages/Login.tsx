@@ -5,9 +5,9 @@ import { useSession } from '../lib/session';
 import { Button, Logo, Spinner } from '../components/ui';
 
 const FEATURES = [
-  ['Full TeX Live', 'Every CTAN package: TikZ, PGFPlots, minted, biblatex/biber, custom classes.'],
-  ['pdfLaTeX · XeLaTeX · LuaLaTeX', 'latexmk runs BibTeX, Biber and makeindex for you.'],
-  ['No limits', 'No page, file-count or short-timeout limits. Compiles may run for 5 minutes.'],
+  ['TeX Live 2026 in your browser', 'TikZ, PGFPlots, biblatex, beamer, tcolorbox and thousands more packages, plus your own .cls/.sty files.'],
+  ['pdfLaTeX · XeLaTeX · LuaLaTeX', 'BibTeX, Biber and makeindex run automatically, rerunning as often as needed.'],
+  ['No limits, no server', 'Compiles run on your own computer, so there is no queue, no timeout and no page limit.'],
   ['Overleaf-style editor', 'File tree, smart autocomplete, live PDF, SyncTeX, readable error log.'],
   ['Share & collaborate', 'Invite by email or link, as editor or viewer.'],
   ['Install on Windows', 'Install as an app, or get native x64 and ARM64 (Snapdragon X) installers.'],
@@ -53,8 +53,8 @@ export default function Login() {
             Write LaTeX <span className="text-brand-700 dark:text-brand-500">without limits</span>.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-400">
-            TeXForge is a free, open-source LaTeX studio. You write in the browser and the full TeX Live distribution
-            compiles your document in the cloud.
+            TeXForge is a free, open-source LaTeX studio. Your projects sync to the cloud, and TeX Live compiles your
+            document right inside your browser.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button variant="primary" className="h-11 px-5 text-base" onClick={go} disabled={busy || loading}>

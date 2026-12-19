@@ -3,6 +3,7 @@ rules_version = '2';
 // TeXForge security rules.
 //   projects/{pid}            owner + collaborators (editor | viewer), pending invites by email
 //   projects/{pid}/files/{f}  readable by members, writable by owner and editors
+//   projects/{pid}/files/{f}/chunks/{n}  binary data (images, fonts, big files) in ~900 KB pieces
 //   users/{uid}               private profile + preferences
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -21,7 +22,6 @@ service cloud.firestore {
     function isInvited(p) { return hasVerifiedEmail() && myEmail() in p.inviteEmails; }
 
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-    function validRole(r) { return r in ['editor', 'viewer']; }
 
     function validProject(d) {
       return d.title is string && d.title.size() > 0 && d.title.size() <= 300
@@ -99,8 +99,7 @@ service cloud.firestore {
         // Owner may change anything except ownership.
         (isOwner(resource.data) && request.resource.data.ownerId == resource.data.ownerId)
         // Editors may change content settings, not membership or sharing.
-        || (isEditor(resource.data) && changed().hasOnly(['title', 'mainFile', 'compilerEngine', 'haltOnError', 'outputPath', 'updatedAt']))
-        // Viewers only bump the timestamp (never needed, kept explicit as denied).
+        || (isEditor(resource.data) && changed().hasOnly(['title', 'mainFile', 'compilerEngine', 'haltOnError', 'updatedAt']))
         || acceptingInvite() || decliningInvite() || joiningByLink() || leaving()
       );
 
@@ -116,6 +115,12 @@ service cloud.firestore {
         allow read: if isMember(project());
         allow create, update: if isEditor(project()) && validFile(request.resource.data);
         allow delete: if isEditor(project());
+
+        match /chunks/{chunkId} {
+          allow read: if isMember(project());
+          allow create, update: if isEditor(project()) && request.resource.data.data is bytes && request.resource.data.keys().hasOnly(['data']);
+          allow delete: if isEditor(project());
+        }
       }
     }
   }
