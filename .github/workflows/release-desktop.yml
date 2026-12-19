@@ -48,7 +48,9 @@ jobs:
           rustup default stable
           rustup target add ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri, key: ${{ matrix.target }} }
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
       - run: npm ci
       - uses: tauri-apps/tauri-action@v0
         env:
