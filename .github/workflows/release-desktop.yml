@@ -1,0 +1,71 @@
+name: Release desktop installers (Windows x64 + ARM64)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build (for example v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Windows ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+            runner: windows-latest
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      TEXFORGE_URL: ${{ vars.TEXFORGE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
+            Invoke-WebRequest -Uri https://win.rustup.rs/aarch64 -OutFile rustup-init.exe
+            .\rustup-init.exe -y --default-toolchain stable --profile minimal
+            "$env:USERPROFILE\.cargo\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
+          }
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri, key: ${{ matrix.target }} }
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: 'TeXForge ${{ github.event.inputs.tag || github.ref_name }}'
+          releaseBody: |
+            Native Windows installers for TeXForge.
+
+            | PC | Installer |
+            |---|---|
+            | Intel / AMD (x64) | `TeXForge_*_x64-setup.exe` or `TeXForge_*_x64_en-US.msi` |
+            | Snapdragon X / ARM64 | `TeXForge_*_arm64-setup.exe` or `TeXForge_*_arm64_en-US.msi` |
+
+            The installers aren't code-signed yet. If SmartScreen warns you, choose **More info → Run anyway**.
+            You can also install the web app straight from Edge or Chrome.
+          releaseDraft: false
+          prerelease: false
+          args: --target ${{ matrix.target }}

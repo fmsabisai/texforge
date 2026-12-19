@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+\usepackage{minted}
+\usepackage{listings}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}
+\usepackage{hyperref}
+\title{TeXForge end-to-end test}
+\author{TeXForge CI}
+\begin{document}
+\maketitle
+\section{TikZ}\label{sec:tikz}
+\begin{tikzpicture}[node distance=2cm, >=Stealth]
+  \node[draw, rounded corners] (a) {Editor};
+  \node[draw, rounded corners, right=of a] (b) {Cloud Run};
+  \node[draw, rounded corners, right=of b] (c) {PDF};
+  \draw[->] (a) -- (b); \draw[->] (b) -- (c);
+\end{tikzpicture}
+\section{PGFPlots}
+\begin{tikzpicture}
+\begin{axis}[width=8cm, xlabel=$x$, ylabel={$f(x)$}]
+  \addplot[domain=-3:3, samples=60, thick] {exp(-x^2)};
+\end{axis}
+\end{tikzpicture}
+\section{Code}
+\begin{minted}{python}
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+\end{minted}
+\begin{lstlisting}[language=C]
+int main(void) { return 0; }
+\end{lstlisting}
+\section{Math and references}
+Euler: $e^{i\pi} + 1 = 0$. See Section~\ref{sec:tikz} and \cite{knuth1984,lamport1994}.
+\printbibliography
+\end{document}

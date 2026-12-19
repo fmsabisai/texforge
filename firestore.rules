@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// TeXForge security rules.
+//   projects/{pid}            owner + collaborators (editor | viewer), pending invites by email
+//   projects/{pid}/files/{f}  readable by members, writable by owner and editors
+//   users/{uid}               private profile + preferences
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function hasVerifiedEmail() { return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true; }
+
+    function isOwner(p) { return signedIn() && p.ownerId == uid(); }
+    function isCollaborator(p) { return signedIn() && uid() in p.collaboratorIds; }
+    function isMember(p) { return isOwner(p) || isCollaborator(p); }
+    function isEditor(p) {
+      return isOwner(p) || (isCollaborator(p) && p.collaboratorsMap[uid()].role == 'editor');
+    }
+    function isInvited(p) { return hasVerifiedEmail() && myEmail() in p.inviteEmails; }
+
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function validRole(r) { return r in ['editor', 'viewer']; }
+
+    function validProject(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 300
+        && d.mainFile is string && d.mainFile.size() <= 500
+        && d.compilerEngine in ['pdflatex', 'xelatex', 'lualatex']
+        && d.collaboratorIds is list && d.collaboratorsMap is map
+        && d.invites is map && d.inviteEmails is list
+        && d.inviteEmails.size() <= 200 && d.collaboratorIds.size() <= 200;
+    }
+
+    // Collaborator adds themself after an email invitation.
+    function acceptingInvite() {
+      let me = uid();
+      let role = resource.data.invites[myEmail()];
+      return isInvited(resource.data)
+        && !(me in resource.data.collaboratorIds)
+        && changed().hasOnly(['collaboratorIds', 'collaboratorsMap', 'invites', 'inviteEmails'])
+        && request.resource.data.collaboratorIds.toSet() == resource.data.collaboratorIds.toSet().union([me].toSet())
+        && request.resource.data.collaboratorsMap.diff(resource.data.collaboratorsMap).affectedKeys().hasOnly([me])
+        && request.resource.data.collaboratorsMap[me].role == role
+        && request.resource.data.invites.diff(resource.data.invites).affectedKeys().hasOnly([myEmail()])
+        && !(myEmail() in request.resource.data.invites)
+        && request.resource.data.inviteEmails.toSet() == resource.data.inviteEmails.toSet().difference([myEmail()].toSet());
+    }
+
+    // Invitee declines: removes only their own invitation.
+    function decliningInvite() {
+      return isInvited(resource.data)
+        && changed().hasOnly(['invites', 'inviteEmails'])
+        && request.resource.data.invites.diff(resource.data.invites).affectedKeys().hasOnly([myEmail()])
+        && !(myEmail() in request.resource.data.invites)
+        && request.resource.data.inviteEmails.toSet() == resource.data.inviteEmails.toSet().difference([myEmail()].toSet());
+    }
+
+    // Anyone signed in joins through a share link carrying the current token.
+    function joiningByLink() {
+      let me = uid();
+      return signedIn()
+        && resource.data.get('linkRole', null) != null
+        && resource.data.get('shareToken', null) != null
+        && request.resource.data.joinToken == resource.data.shareToken
+        && !(me in resource.data.collaboratorIds) && resource.data.ownerId != me
+        && changed().hasOnly(['collaboratorIds', 'collaboratorsMap', 'joinToken'])
+        && request.resource.data.collaboratorIds.toSet() == resource.data.collaboratorIds.toSet().union([me].toSet())
+        && request.resource.data.collaboratorsMap.diff(resource.data.collaboratorsMap).affectedKeys().hasOnly([me])
+        && request.resource.data.collaboratorsMap[me].role == resource.data.linkRole;
+    }
+
+    // A collaborator leaves a project.
+    function leaving() {
+      let me = uid();
+      return isCollaborator(resource.data)
+        && changed().hasOnly(['collaboratorIds', 'collaboratorsMap'])
+        && request.resource.data.collaboratorIds.toSet() == resource.data.collaboratorIds.toSet().difference([me].toSet())
+        && !(me in request.resource.data.collaboratorsMap);
+    }
+
+    match /users/{userId} {
+      allow read, write: if signedIn() && uid() == userId;
+    }
+
+    match /projects/{pid} {
+      allow get: if isMember(resource.data) || isInvited(resource.data);
+      allow list: if signedIn() && (
+        resource.data.ownerId == uid()
+        || uid() in resource.data.collaboratorIds
+        || (hasVerifiedEmail() && myEmail() in resource.data.inviteEmails));
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.collaboratorIds.size() == 0
+        && validProject(request.resource.data);
+
+      allow update: if validProject(request.resource.data) && (
+        // Owner may change anything except ownership.
+        (isOwner(resource.data) && request.resource.data.ownerId == resource.data.ownerId)
+        // Editors may change content settings, not membership or sharing.
+        || (isEditor(resource.data) && changed().hasOnly(['title', 'mainFile', 'compilerEngine', 'haltOnError', 'outputPath', 'updatedAt']))
+        // Viewers only bump the timestamp (never needed, kept explicit as denied).
+        || acceptingInvite() || decliningInvite() || joiningByLink() || leaving()
+      );
+
+      allow delete: if isOwner(resource.data);
+
+      match /files/{fileId} {
+        function project() { return get(/databases/$(database)/documents/projects/$(pid)).data; }
+        function validFile(d) {
+          return d.path is string && d.path.size() > 0 && d.path.size() <= 1000
+            && !d.path.matches('.*(^|/)\\.\\.(/|$).*')
+            && d.type in ['text', 'binary'];
+        }
+        allow read: if isMember(project());
+        allow create, update: if isEditor(project()) && validFile(request.resource.data);
+        allow delete: if isEditor(project());
+      }
+    }
+  }
+}

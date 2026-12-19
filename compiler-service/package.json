@@ -1,0 +1,18 @@
+{
+  "name": "texforge-compiler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TeXForge LaTeX compile API (TeX Live full) for Google Cloud Run",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
+  }
+}

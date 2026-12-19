@@ -1,0 +1,17 @@
+{
+  "name": "texforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unlimited, open, Overleaf-style LaTeX studio powered by Firebase and Cloud Run",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Project assets live under projects/{pid}/... and inherit the project's
+// Firestore membership: members read, owner and editors write.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function project(pid) {
+      return firestore.get(/databases/(default)/documents/projects/$(pid)).data;
+    }
+    function isMember(p) {
+      return request.auth != null && (p.ownerId == request.auth.uid || request.auth.uid in p.collaboratorIds);
+    }
+    function isEditor(p) {
+      return request.auth != null && (p.ownerId == request.auth.uid
+        || (request.auth.uid in p.collaboratorIds && p.collaboratorsMap[request.auth.uid].role == 'editor'));
+    }
+
+    match /projects/{pid}/{allPaths=**} {
+      allow read: if isMember(project(pid));
+      // Generous 1 GiB per object: fonts, datasets and large PDFs are welcome.
+      allow write: if isEditor(project(pid)) && (request.resource == null || request.resource.size < 1024 * 1024 * 1024);
+      allow delete: if isEditor(project(pid));
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
