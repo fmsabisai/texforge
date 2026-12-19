@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'favicon.ico', 'icons/*.png', 'brand/*.png'],
+      includeAssets: ['unam-favicon.png', 'unam-favicon.ico', 'icons/*.png', 'brand/*.png'],
       manifest: {
         name: 'UNAM TeXForge — LaTeX Studio',
         short_name: 'UNAM TeXForge',
@@ -22,9 +22,9 @@ export default defineConfig({
         scope: '/',
         categories: ['productivity', 'education', 'utilities'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/unam-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/unam-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/unam-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

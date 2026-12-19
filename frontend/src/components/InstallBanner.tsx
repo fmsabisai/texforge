@@ -37,7 +37,7 @@ export default function InstallBanner() {
   return (
     <div className="fixed bottom-4 right-4 z-40 w-[22rem] rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900">
       <div className="flex gap-3">
-        <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-lg" />
+        <img src="/icons/unam-192.png" alt="" className="h-10 w-10 rounded-lg" />
         <div className="text-sm">
           <p className="font-semibold">Install UNAM TeXForge on this PC</p>
           <p className="mt-0.5 text-slate-600 dark:text-slate-400">
