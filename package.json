@@ -1,6 +1,6 @@
 {
   "name": "texforge",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Unlimited, open, Overleaf-style LaTeX studio powered by Firebase and Cloud Run",
   "license": "MIT",

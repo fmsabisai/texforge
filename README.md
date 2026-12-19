@@ -120,7 +120,7 @@ It uploads the `.exe` (NSIS) and `.msi` (WiX) installers to the GitHub Release. 
 
 The look follows the UNAM Brand Style Guide, the same way as the other UNAM apps:
 
-- **Logo:** the official primary lock-up, unaltered, always on a white field with clear space around it (`frontend/public/brand/`). The app icon is a separate product mark in UNAM colours, so the logo itself is never cropped or recoloured.
+- **Logo:** the official primary lock-up, unaltered, always on a white field with clear space around it (`frontend/public/brand/`). The favicon and app icons use the UNAM symbol (book and sun) cut from the same file, unrecoloured, on white.
 - **Colour:** red `#E11B22`, yellow `#FEC017` and Cool Gray 9 `#6D6F71`. Red is never tinted; neutral greys are used for light backgrounds instead. Light theme is the default, and dark mode stays available.
 - **Type:** Century Gothic, then Arial, the guide's fonts for electronic media. Avalon (headings) and Gotham Book (taglines) are used where a licensed copy is installed; the font files are not part of this repository.
 - **Templates:** the UNAM Report, UNAM Beamer Slides and UNAM Lab Handout templates use the UNAM colours and include the logo.

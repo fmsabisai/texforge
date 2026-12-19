@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'brand/*.png'],
+      includeAssets: ['favicon.png', 'favicon.ico', 'icons/*.png', 'brand/*.png'],
       manifest: {
         name: 'UNAM TeXForge — LaTeX Studio',
         short_name: 'UNAM TeXForge',
