@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { Button, Field, inputCls, Modal, toast, Avatar, cx } from './ui';
+import { Button, Field, Icon, inputCls, Modal, toast, Avatar, cx } from './ui';
 import type { Engine, Project, ProjectFile, Role, UserPrefs } from '../lib/types';
 import {
   inviteByEmail,
@@ -37,7 +37,7 @@ export function MathModal({ open, onClose, onInsert }: { open: boolean; onClose:
     onClose();
   };
   return (
-    <Modal open={open} title="Insert math" onClose={onClose} wide footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert}>Insert</Button></>}>
+    <Modal open={open} eyebrow="Insert · Mathematics" title="Equation" onClose={onClose} wide footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert}>Insert</Button></>}>
       <div className="mb-3 flex flex-wrap gap-2">
         {([['inline', 'Inline $…$'], ['equation', 'Numbered equation'], ['equation*', 'Unnumbered'], ['align', 'Aligned (align)']] as const).map(([m, l]) => (
           <Button key={m} size="sm" variant={mode === m ? 'primary' : 'secondary'} onClick={() => setMode(m)}>{l}</Button>
@@ -51,16 +51,16 @@ export function MathModal({ open, onClose, onInsert }: { open: boolean; onClose:
           <input className={inputCls} value={label} onChange={(e) => setLabel(e.target.value.replace(/\s+/g, '-'))} placeholder="energy" />
         </Field>
       )}
-      <p className="mb-1.5 text-sm font-medium">Templates</p>
+      <p className="tf-eyebrow mb-2">Templates</p>
       <div className="mb-3 flex flex-wrap gap-1.5">
         {MATH_SNIPPETS.map(([n, s]) => (
           <button key={n} className="rounded-md border border-slate-300 px-2 py-1 text-xs hover:border-brand-500 dark:border-slate-700" onClick={() => setBody((b) => (b ? b + ' ' : '') + s)}>{n}</button>
         ))}
       </div>
-      <p className="mb-1.5 text-sm font-medium">Symbols</p>
+      <p className="tf-eyebrow mb-2">Symbols</p>
       <div className="grid grid-cols-12 gap-1">
         {SYMBOLS.map((s) => (
-          <button key={s} title={s} className="rounded-md border border-slate-200 py-1 text-base hover:border-brand-500 hover:bg-brand-50 dark:border-slate-700 dark:hover:bg-slate-800" onClick={() => setBody((b) => b + s + ' ')}>{GLYPH[s]}</button>
+          <button key={s} title={s} className="rounded-md border border-slate-200 py-1 text-base hover:border-ink hover:bg-unam-yellow hover:text-ink dark:border-slate-700 dark:hover:bg-slate-800" onClick={() => setBody((b) => b + s + ' ')}>{GLYPH[s]}</button>
         ))}
       </div>
     </Modal>
@@ -107,7 +107,7 @@ ${booktabs ? '% Needs \\usepackage{booktabs} in the preamble\n' : ''}`;
   };
 
   return (
-    <Modal open={open} title="Table generator" onClose={onClose} wide footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert}>Insert table</Button></>}>
+    <Modal open={open} eyebrow="Insert · Tabular" title="Table" onClose={onClose} wide footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert}>Insert table</Button></>}>
       <div className="mb-3 flex flex-wrap items-end gap-4">
         <Field label="Rows"><input type="number" min={1} max={60} className={inputCls + ' w-20'} value={rows} onChange={(e) => setRows(Math.max(1, Math.min(60, +e.target.value || 1)))} /></Field>
         <Field label="Columns"><input type="number" min={1} max={20} className={inputCls + ' w-20'} value={cols} onChange={(e) => setCols(Math.max(1, Math.min(20, +e.target.value || 1)))} /></Field>
@@ -179,7 +179,7 @@ ${caption ? `  \\caption{${caption}}\n` : ''}${label ? `  \\label{fig:${label}}\
   };
 
   return (
-    <Modal open={open} title="Insert figure" onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert} disabled={busy}>Insert figure</Button></>}>
+    <Modal open={open} eyebrow="Insert · Graphics" title="Figure" onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert} disabled={busy}>Insert figure</Button></>}>
       <Field label="Upload a new image" hint="PNG, JPG, PDF or EPS. It is added to the images/ folder.">
         <input
           type="file"
@@ -241,7 +241,7 @@ export function CitationModal({ open, onClose, bibTexts, onInsert, onNewBib }: {
     onClose();
   };
   return (
-    <Modal open={open} title="Insert citation" onClose={onClose} wide footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert} disabled={!sel.length}>Cite {sel.length || ''}</Button></>}>
+    <Modal open={open} eyebrow="Reference · Bibliography" title="Citation" onClose={onClose} wide footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={insert} disabled={!sel.length}>Cite {sel.length || ''}</Button></>}>
       {entries.length === 0 ? (
         <div className="text-sm">
           <p>No references found. Add a <code>.bib</code> file to the project first.</p>
@@ -297,8 +297,8 @@ export function SettingsModal({
   const texFiles = files.filter((f) => /\.tex$/i.test(f.path));
   const set = (data: Partial<Project>) => updateProject(project.id, data).catch((e) => toast(e.message, 'error'));
   return (
-    <Modal open={open} title="Settings" onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
-      <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Project</h3>
+    <Modal open={open} eyebrow="Project" title="Settings" onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
+      <h3 className="tf-eyebrow mb-3 border-b border-ink pb-1.5 dark:border-slate-300">Project</h3>
       <Field label="Compiler" hint="Use XeLaTeX or LuaLaTeX for system fonts (fontspec) and full Unicode.">
         <select className={inputCls} disabled={!canEdit} value={project.compilerEngine} onChange={(e) => set({ compilerEngine: e.target.value as Engine })}>
           <option value="pdflatex">pdfLaTeX</option>
@@ -321,7 +321,7 @@ export function SettingsModal({
         and reruns LaTeX until references settle. Shell-escape packages such as minted don't work in the browser.
         Use <code>listings</code> instead.
       </p>
-      <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Editor (just for you)</h3>
+      <h3 className="tf-eyebrow mb-3 border-b border-ink pb-1.5 dark:border-slate-300">Editor · just for you</h3>
       <Field label={`Font size: ${prefs.editorFontSize}px`}>
         <input type="range" min={10} max={24} value={prefs.editorFontSize} onChange={(e) => setPrefs({ editorFontSize: +e.target.value })} className="w-full accent-brand-600" />
       </Field>
@@ -356,8 +356,8 @@ export function ShareModal({ open, onClose, project, user }: { open: boolean; on
   };
 
   return (
-    <Modal open={open} title={`Share “${project.title}”`} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
-      {!isOwner && <p className="mb-3 rounded bg-slate-50 p-2 text-sm dark:bg-slate-800">Only the owner can change sharing.</p>}
+    <Modal open={open} eyebrow={`Share · ${project.title}`} title="People and links" onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
+      {!isOwner && <p className="mb-4 border-l-4 border-unam-yellow bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800">Only the owner can change sharing.</p>}
       {isOwner && (
         <>
           <Field label="Invite by email">
@@ -392,7 +392,7 @@ export function ShareModal({ open, onClose, project, user }: { open: boolean; on
           </div>
         </>
       )}
-      <h3 className="mb-2 text-sm font-semibold">People with access</h3>
+      <h3 className="tf-eyebrow mb-2 border-b border-ink pb-1.5 dark:border-slate-300">People with access</h3>
       <ul className="space-y-2">
         <li className="flex items-center gap-2 text-sm">
           <Avatar name={project.ownerName} className="h-7 w-7" /> <span className="flex-1">{project.ownerName || project.ownerEmail} {project.ownerId === user.uid && '(you)'}</span>
@@ -407,10 +407,10 @@ export function ShareModal({ open, onClose, project, user }: { open: boolean; on
                 <select className="rounded border border-slate-300 bg-transparent px-1 py-0.5 text-sm dark:border-slate-700" value={c.role} onChange={(e) => setCollaboratorRole(project, uid, e.target.value as Role).catch(err)}>
                   <option value="editor">Editor</option><option value="viewer">Viewer</option>
                 </select>
-                <button className="text-red-600 hover:underline" onClick={() => removeCollaborator(project, uid).catch(err)}>Remove</button>
+                <button className="text-unam-red tf-link" onClick={() => removeCollaborator(project, uid).catch(err)}>Remove</button>
               </>
             ) : uid === user.uid ? (
-              <button className="text-red-600 hover:underline" onClick={() => removeCollaborator(project, uid).then(onClose).catch(err)}>Leave</button>
+              <button className="text-unam-red tf-link" onClick={() => removeCollaborator(project, uid).then(onClose).catch(err)}>Leave</button>
             ) : (
               <span className="text-slate-500">{c.role}</span>
             )}
@@ -418,10 +418,10 @@ export function ShareModal({ open, onClose, project, user }: { open: boolean; on
         ))}
         {Object.entries(project.invites || {}).map(([em, r]) => (
           <li key={em} className="flex items-center gap-2 text-sm text-slate-500">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800">✉</span>
+            <span className="inline-flex h-7 w-7 items-center justify-center border border-dashed border-slate-400 text-slate-500"><Icon name="mail" className="h-3.5 w-3.5" /></span>
             <span className="flex-1 truncate">{em} · invited</span>
             <span>{r}</span>
-            {isOwner && <button className="text-red-600 hover:underline" onClick={() => revokeInvite(project, em).catch(err)}>Revoke</button>}
+            {isOwner && <button className="text-unam-red tf-link" onClick={() => revokeInvite(project, em).catch(err)}>Revoke</button>}
           </li>
         ))}
       </ul>
@@ -436,7 +436,7 @@ export function PromptModal({ open, title, label, initial, hint, confirm, onClos
   useEffect(() => { if (open) setV(initial); }, [open, initial]);
   const submit = () => { if (v.trim()) { onSubmit(v.trim()); onClose(); } };
   return (
-    <Modal open={open} title={title} onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={submit}>{confirm}</Button></>}>
+    <Modal open={open} title={title} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={submit}>{confirm}</Button></>}>
       <Field label={label} hint={hint}>
         <input className={inputCls + ' font-mono'} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} autoFocus />
       </Field>

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSession } from '../lib/session';
 import { getProjectOnce, joinByLink } from '../lib/projects';
 import type { Role } from '../lib/types';
-import { Spinner } from '../components/ui';
+import { Spinner, UnamLogo } from '../components/ui';
 
 export default function Join() {
   const { projectId = '', token = '' } = useParams();
@@ -32,16 +32,18 @@ export default function Join() {
   }, [user, projectId, token, params, nav]);
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center gap-4 border-t-4 border-unam-red p-6 text-center">
+      <UnamLogo className="h-20" />
       {error ? (
         <>
-          <p className="max-w-md text-slate-700 dark:text-slate-300">{error}</p>
-          <Link to="/" className="font-medium text-brand-700">Go to your projects</Link>
+          <p className="tf-eyebrow mt-4">Share link</p>
+          <p className="max-w-md font-display text-2xl font-bold">{error}</p>
+          <Link to="/" className="tf-link mt-2 font-semibold">← Go to your projects</Link>
         </>
       ) : (
         <>
-          <Spinner className="h-8 w-8" />
-          <p>Joining project…</p>
+          <p className="tf-eyebrow mt-4">Share link</p>
+          <p className="flex items-center gap-3 font-display text-2xl font-bold"><Spinner className="h-5 w-5" /> Joining the project…</p>
         </>
       )}
     </div>

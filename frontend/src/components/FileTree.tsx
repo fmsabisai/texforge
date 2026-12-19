@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { ProjectFile } from '../lib/types';
-import { cx, IconButton } from './ui';
+import { cx, Icon, IconButton, type IconName } from './ui';
 
 interface Node {
   name: string;
@@ -24,8 +24,8 @@ function buildTree(files: ProjectFile[]): Node {
   return root;
 }
 
-const ICONS: Record<string, string> = { tex: '📝', bib: '📚', sty: '🧩', cls: '🧩', png: '🖼', jpg: '🖼', jpeg: '🖼', pdf: '📕', svg: '🖼', eps: '🖼', ttf: '🔤', otf: '🔤' };
-const iconFor = (name: string) => ICONS[name.split('.').pop()?.toLowerCase() || ''] || '📄';
+const ICONS: Record<string, IconName> = { tex: 'fileTex', bib: 'book', sty: 'puzzle', cls: 'puzzle', png: 'image', jpg: 'image', jpeg: 'image', pdf: 'file', svg: 'image', eps: 'image', ttf: 'type', otf: 'type' };
+const iconFor = (name: string): IconName => ICONS[name.split('.').pop()?.toLowerCase() || ''] || 'file';
 
 interface Props {
   files: ProjectFile[];
@@ -69,11 +69,12 @@ export default function FileTree(props: Props) {
         return [
           <button
             key={'d:' + n.path}
-            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm hover:bg-slate-200 dark:hover:bg-slate-800"
-            style={{ paddingLeft: 8 + depth * 14 }}
+            className="flex w-full items-center gap-1.5 py-1.5 pr-2 text-left text-[13px] font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
+            style={{ paddingLeft: 10 + depth * 14 }}
             onClick={() => toggle(n.path)}
           >
-            <span className="w-3 text-xs text-slate-500">{open ? '▾' : '▸'}</span>📁 {n.name}
+            <Icon name={open ? 'chevronDown' : 'chevronRight'} className="h-3 w-3 text-slate-400" />
+            <Icon name="folder" className="h-4 w-4 text-slate-500" /> {n.name}
           </button>,
           ...(open ? render(n, depth + 1) : []),
         ];
@@ -84,10 +85,12 @@ export default function FileTree(props: Props) {
         <button
           key={f.id}
           className={cx(
-            'group flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm',
-            active ? 'bg-brand-100 font-medium text-brand-800 dark:bg-slate-800 dark:text-brand-100' : 'hover:bg-slate-200 dark:hover:bg-slate-800',
+            'group relative flex w-full items-center gap-2 py-1.5 pr-2 text-left text-[13px]',
+            active
+              ? 'bg-white font-semibold text-ink before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-unam-red dark:bg-slate-900 dark:text-white'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900',
           )}
-          style={{ paddingLeft: 8 + depth * 14 + 14 }}
+          style={{ paddingLeft: 10 + depth * 14 + 15 }}
           onClick={() => props.onOpen(f)}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -95,22 +98,22 @@ export default function FileTree(props: Props) {
           }}
           title={f.path}
         >
-          <span aria-hidden>{iconFor(f.name)}</span>
+          <Icon name={iconFor(f.name)} className={cx('h-4 w-4', active ? 'text-unam-red' : 'text-slate-400')} />
           <span className="truncate">{n.name}</span>
-          {f.path === props.mainFile && <span className="text-amber-500" title="Main file">★</span>}
-          {props.dirty.has(f.id) && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-amber-500" title="Unsaved changes" />}
+          {f.path === props.mainFile && <span className="shrink-0 bg-ink px-1 text-[8.5px] font-bold uppercase tracking-[.15em] text-unam-yellow dark:bg-unam-yellow dark:text-ink" title="Main file: this is what gets compiled">Main</span>}
+          {props.dirty.has(f.id) && <span className="ml-auto h-2 w-2 shrink-0 bg-unam-yellow" title="Unsaved changes" />}
           {props.canEdit && (
             <span
               role="button"
               tabIndex={-1}
-              className="ml-auto hidden rounded px-1 text-slate-500 hover:bg-slate-300 group-hover:inline dark:hover:bg-slate-700"
+              className="ml-auto hidden px-1 text-slate-500 hover:bg-slate-200 hover:text-ink group-hover:inline dark:hover:bg-slate-700"
               onClick={(e) => {
                 e.stopPropagation();
                 const r = (e.target as HTMLElement).getBoundingClientRect();
                 setMenu({ x: r.left, y: r.bottom, file: f });
               }}
             >
-              ⋯
+              <Icon name="more" className="h-4 w-4" strokeWidth={2.6} />
             </span>
           )}
         </button>,
@@ -120,7 +123,7 @@ export default function FileTree(props: Props) {
 
   return (
     <div
-      className={cx('flex h-full flex-col bg-slate-50 dark:bg-slate-950', dragOver && 'ring-2 ring-inset ring-brand-500')}
+      className={cx('flex h-full flex-col bg-slate-50 dark:bg-slate-950', dragOver && 'outline-2 -outline-offset-4 outline-dashed outline-unam-red')}
       onDragOver={(e) => {
         if (!props.canEdit) return;
         e.preventDefault();
@@ -134,12 +137,12 @@ export default function FileTree(props: Props) {
       }}
       onClick={() => setMenu(null)}
     >
-      <div className="flex h-10 shrink-0 items-center gap-0.5 border-b border-slate-200 px-2 dark:border-slate-800">
-        <span className="mr-auto text-xs font-semibold uppercase tracking-wide text-slate-500">Files</span>
+      <div className="tf-runhead !bg-slate-50 !pr-1 dark:!bg-slate-950">
+        <span className="tf-eyebrow mr-auto">Files <span className="ml-1 tabular-nums text-slate-400">{props.files.filter((f) => !f.path.endsWith('.keep')).length}</span></span>
         {props.canEdit && (
           <>
-            <IconButton title="New file" onClick={() => props.onNewFile('')}>＋</IconButton>
-            <IconButton title="Upload files (or drag and drop here)" onClick={() => upload.current?.click()}>⬆</IconButton>
+            <IconButton title="New file" onClick={() => props.onNewFile('')}><Icon name="plus" /></IconButton>
+            <IconButton title="Upload files (or drag and drop here)" onClick={() => upload.current?.click()}><Icon name="upload" /></IconButton>
             <input
               ref={upload}
               type="file"
@@ -153,13 +156,18 @@ export default function FileTree(props: Props) {
           </>
         )}
       </div>
-      <nav className="flex-1 overflow-y-auto p-1.5" aria-label="Project files">
+      <nav className="flex-1 overflow-y-auto py-1.5" aria-label="Project files">
         {render(tree, 0)}
-        {props.canEdit && <p className="mt-4 px-2 text-xs text-slate-400">Drag images, .bib, .sty or .cls files here to upload them.</p>}
+        {props.canEdit && (
+          <div className="mx-3 mt-5 border border-dashed border-slate-300 px-3 py-3 text-center text-[11.5px] leading-snug text-slate-400 dark:border-slate-700">
+            <Icon name="upload" className="mx-auto mb-1 h-4 w-4" />
+            Drop images, .bib, .sty or .cls files here
+          </div>
+        )}
       </nav>
       {menu && (
         <div
-          className="fixed z-50 w-48 rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="tf-print fixed z-50 w-52 border border-ink bg-white py-1 text-[13px] dark:border-slate-600 dark:bg-slate-900"
           style={{ left: menu.x, top: menu.y }}
           onMouseLeave={() => setMenu(null)}
         >
@@ -176,7 +184,7 @@ export default function FileTree(props: Props) {
           ].map(([label, fn]) => (
             <button
               key={label as string}
-              className={cx('block w-full rounded-md px-2.5 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800', label === 'Delete' && 'text-red-600')}
+              className={cx('block w-full px-3.5 py-1.5 text-left hover:bg-unam-yellow hover:text-ink', label === 'Delete' && 'mt-1 border-t border-slate-200 text-unam-red dark:border-slate-700')}
               onClick={() => {
                 setMenu(null);
                 (fn as () => void)();

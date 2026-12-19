@@ -123,6 +123,7 @@ The look follows the UNAM Brand Style Guide, the same way as the other UNAM apps
 - **Logo:** the official primary lock-up, unaltered, always on a white field with clear space around it (`frontend/public/brand/`). The favicon and app icons use the UNAM symbol (book and sun) cut from the same file, unrecoloured, on white.
 - **Colour:** red `#E11B22`, yellow `#FEC017` and Cool Gray 9 `#6D6F71`. Red is never tinted; neutral greys are used for light backgrounds instead. Light theme is the default, and dark mode stays available.
 - **Type:** Century Gothic, then Arial, the guide's fonts for electronic media. Avalon (headings) and Gotham Book (taglines) are used where a licensed copy is installed; the font files are not part of this repository.
+- **Presentation ("Academic Press"):** the interface borrows from print rather than from a UI kit: square corners, hairline and three-rule (booktabs) tables, small-caps running heads, numbered entries, a yellow highlighter for emphasis, red bookmark bars for the active item, flat offset "print" shadows, line icons instead of emoji, and the product name set like the TeX logo.
 - **Templates:** the UNAM Report, UNAM Beamer Slides and UNAM Lab Handout templates use the UNAM colours and include the logo.
 
 The UNAM name and logo belong to the University of Namibia.

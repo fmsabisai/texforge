@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { IconButton } from './ui';
+import { Icon, IconButton } from './ui';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -96,7 +96,7 @@ const PdfViewer = forwardRef<PdfApi, Props>(function PdfViewer({ data, fileName,
   const fitScale = useCallback(() => {
     const w = scroller.current?.clientWidth || 800;
     const maxW = Math.max(...sizes.current.map((s) => s.w), 1);
-    return Math.max(0.25, Math.min(4, (w - 32) / maxW));
+    return Math.max(0.25, Math.min(4, (w - 54) / maxW)); // padding, border and print shadow
   }, []);
 
   const rerenderVisible = useCallback(() => {
@@ -216,17 +216,20 @@ const PdfViewer = forwardRef<PdfApi, Props>(function PdfViewer({ data, fileName,
   };
 
   return (
-    <div className="flex h-full flex-col bg-slate-200 dark:bg-slate-900">
-      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-slate-300 bg-slate-100 px-2 text-sm dark:border-slate-800 dark:bg-slate-950">
-        {onSyncFromEditor && <IconButton title="Jump to the editor cursor in the PDF (Ctrl+Alt+J)" onClick={onSyncFromEditor}>⇥</IconButton>}
-        <IconButton title="Zoom out" onClick={() => zoom(1 / 1.15)} disabled={!numPages}>－</IconButton>
-        <span className="w-12 text-center tabular-nums text-slate-600 dark:text-slate-400">{Math.round(scale * 100)}%</span>
-        <IconButton title="Zoom in" onClick={() => zoom(1.15)} disabled={!numPages}>＋</IconButton>
-        <IconButton title="Fit to width" onClick={() => { setFit(true); setScale(fitScale()); }} className={fit ? 'bg-slate-200 dark:bg-slate-800' : ''} disabled={!numPages}>↔</IconButton>
-        <div className="mx-auto flex items-center gap-1 text-slate-600 dark:text-slate-400">
+    <div className="flex h-full flex-col bg-desk dark:bg-[#0c0c0d]">
+      <div className="tf-runhead !gap-0.5 !pl-3 !pr-1 text-sm">
+        <span className="tf-eyebrow mr-2">Output</span>
+        {onSyncFromEditor && <IconButton title="Show the editor cursor in the PDF (Ctrl+Alt+J)" onClick={onSyncFromEditor}><Icon name="target" /></IconButton>}
+        <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-slate-700" />
+        <IconButton title="Zoom out" onClick={() => zoom(1 / 1.15)} disabled={!numPages}><Icon name="zoomOut" /></IconButton>
+        <span className="w-11 text-center text-[12px] font-semibold tabular-nums text-slate-600 dark:text-slate-400">{Math.round(scale * 100)}%</span>
+        <IconButton title="Zoom in" onClick={() => zoom(1.15)} disabled={!numPages}><Icon name="zoomIn" /></IconButton>
+        <IconButton title="Fit to width" onClick={() => { setFit(true); setScale(fitScale()); }} active={fit} disabled={!numPages}><Icon name="fitWidth" /></IconButton>
+        <div className="mx-auto flex items-center gap-1.5 text-[12px] text-slate-600 dark:text-slate-400">
+          <span className="tf-eyebrow !text-[9px]">Page</span>
           <input
             aria-label="Page number"
-            className="h-7 w-11 rounded border border-slate-300 bg-white text-center tabular-nums dark:border-slate-700 dark:bg-slate-900"
+            className="h-7 w-10 border-0 border-b-2 border-slate-300 bg-slate-50 text-center font-semibold tabular-nums outline-none focus:border-unam-red dark:border-slate-700 dark:bg-slate-950"
             value={pageInput}
             onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
             onKeyDown={(e) => { if (e.key === 'Enter') goToPage(Math.min(numPages, Math.max(1, Number(pageInput) || 1))); }}
@@ -234,11 +237,11 @@ const PdfViewer = forwardRef<PdfApi, Props>(function PdfViewer({ data, fileName,
           />
           <span>/ {numPages || '–'}</span>
         </div>
-        <IconButton title="Download PDF" onClick={download} disabled={!data}>⬇ PDF</IconButton>
+        <IconButton title="Download PDF" onClick={download} disabled={!data}><Icon name="download" /><span className="font-semibold">PDF</span></IconButton>
       </div>
-      <div ref={scroller} className="relative flex-1 overflow-auto p-4" onScroll={onScroll} onDoubleClick={onDbl}>
+      <div ref={scroller} className="relative flex-1 overflow-auto px-5 py-6" onScroll={onScroll} onDoubleClick={onDbl}>
         {!data && (
-          <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-slate-500">
+          <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-slate-600 dark:text-slate-400">
             {emptyMessage || 'Compile to see your PDF.'}
           </div>
         )}

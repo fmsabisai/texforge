@@ -33,7 +33,7 @@ import Toolbar, { type ToolbarModal } from '../components/Toolbar';
 import ThemeToggle from '../components/ThemeToggle';
 import { UserMenu } from './Dashboard';
 import { CitationModal, FigureModal, MathModal, PromptModal, SettingsModal, ShareModal, TableModal } from '../components/modals';
-import { AppTitle, Button, cx, IconButton, Modal, Spinner, toast, UnamLogo } from '../components/ui';
+import { AppTitle, Button, cx, Icon, IconButton, Kbd, Modal, Spinner, toast, UnamLogo } from '../components/ui';
 
 const SAVE_DELAY = 1200;
 const AUTO_COMPILE_DELAY = 2500;
@@ -354,17 +354,19 @@ export default function Editor() {
   if (project === null)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-lg font-semibold">Project not found</p>
+        <p className="tf-eyebrow">Error 404</p>
+        <p className="font-display text-3xl font-bold">Project not found</p>
         <p className="text-slate-500">It may have been deleted, or you no longer have access.</p>
-        <Link to="/" className="font-medium text-brand-700">Back to projects</Link>
+        <Link to="/" className="tf-link mt-2 font-semibold">← Back to the catalogue</Link>
       </div>
     );
   if (error && !project)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-lg font-semibold">You can't open this project</p>
+        <p className="tf-eyebrow">Access</p>
+        <p className="font-display text-3xl font-bold">You can't open this project</p>
         <p className="text-slate-500">{error}</p>
-        <Link to="/" className="font-medium text-brand-700">Back to projects</Link>
+        <Link to="/" className="tf-link mt-2 font-semibold">← Back to the catalogue</Link>
       </div>
     );
   if (!project || !user) return <div className="flex h-full items-center justify-center"><Spinner className="h-8 w-8" /></div>;
@@ -376,10 +378,13 @@ export default function Editor() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="brand-rule flex h-14 shrink-0 items-center gap-2 bg-white px-3 dark:bg-slate-900">
-        <Link to="/" title="All projects" className="flex items-center gap-3 rounded-md pr-2 hover:bg-slate-100 dark:hover:bg-slate-800"><UnamLogo className="h-12" /><span className="hidden lg:inline"><AppTitle compact /></span></Link>
-        <input
-          className="min-w-0 max-w-xs flex-shrink rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-slate-300 focus:border-brand-500 focus:outline-none dark:hover:border-slate-700"
+      <header className="tf-masthead flex h-[60px] shrink-0 items-center gap-3 px-3">
+        <Link to="/" title="All projects" className="flex items-center gap-3 pr-1"><UnamLogo className="h-11" /><span className="hidden lg:inline"><AppTitle compact /></span></Link>
+        <span className="h-8 w-px bg-slate-300 dark:bg-slate-700" aria-hidden />
+        <div className="flex min-w-0 flex-col">
+          <span className="tf-eyebrow !text-[9px]">Project</span>
+          <input
+          className="min-w-0 max-w-xs flex-shrink border-0 border-b-2 border-transparent bg-transparent py-0.5 font-display text-[15px] font-bold text-ink outline-none hover:border-slate-300 focus:border-unam-red dark:text-white dark:hover:border-slate-700"
           defaultValue={project.title}
           key={project.title}
           readOnly={role !== 'owner'}
@@ -387,43 +392,64 @@ export default function Editor() {
           onBlur={(e) => e.target.value.trim() && e.target.value !== project.title && renameProject(projectId, e.target.value.trim())}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
-        <span className="hidden text-xs text-slate-500 sm:inline" aria-live="polite">
-          {!canEdit ? '👁 View only' : saving ? 'Saving…' : dirty.size ? 'Unsaved changes' : '✓ All changes saved'}
+        </div>
+        <span className="hidden items-center gap-1.5 self-end pb-2.5 text-[11.5px] text-slate-500 sm:flex" aria-live="polite">
+          {!canEdit ? (
+            <><Icon name="eye" className="h-3.5 w-3.5" /> View only</>
+          ) : saving ? (
+            <><Spinner className="h-3 w-3" /> Saving…</>
+          ) : dirty.size ? (
+            <><span className="h-2 w-2 bg-unam-yellow" /> Unsaved changes</>
+          ) : (
+            <><Icon name="check" className="h-3.5 w-3.5" /> Saved</>
+          )}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <label className="mr-1 hidden cursor-pointer items-center gap-1.5 text-xs text-slate-600 md:flex dark:text-slate-400" title="Recompile automatically when you stop typing">
-            <input type="checkbox" checked={prefs.autoCompile} onChange={(e) => setPrefs({ autoCompile: e.target.checked })} className="accent-brand-600" />
-            Auto-compile
+          <label className="mr-2 hidden cursor-pointer select-none items-center gap-2 md:flex" title="Recompile automatically when you stop typing">
+            <input type="checkbox" className="peer sr-only" checked={prefs.autoCompile} onChange={(e) => setPrefs({ autoCompile: e.target.checked })} />
+            <span className="relative h-4 w-7 border-2 border-ink bg-white transition-colors peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-unam-yellow after:absolute after:left-0 after:top-0 after:h-full after:w-2.5 after:bg-ink after:transition-all peer-checked:after:left-[calc(100%-0.625rem)] peer-checked:after:bg-unam-yellow dark:border-slate-300 dark:bg-slate-900 dark:after:bg-slate-300" />
+            <span className="tf-eyebrow !text-[9.5px]">Auto</span>
           </label>
-          <Button variant="primary" onClick={() => compile()} disabled={compiling} title="Compile (Ctrl+Enter, or Ctrl+S to save and compile)">
-            {compiling ? <Spinner className="h-4 w-4 text-white" /> : '▶'} {compiling ? 'Compiling…' : 'Compile'}
+          <Button variant="primary" onClick={() => compile()} disabled={compiling} title="Compile (Ctrl+Enter, or Ctrl+S to save and compile)" className="!h-10 !px-5">
+            {compiling ? <Spinner className="h-4 w-4 !text-white" /> : <Icon name="play" className="h-3.5 w-3.5" />}
+            {compiling ? 'Compiling…' : 'Compile'}
+            {!compiling && <span className="ml-1 hidden xl:inline"><Kbd>Ctrl ⏎</Kbd></span>}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
+          <IconButton
             onClick={() => { setLogOpen((o) => { const n = !o; if (n) openLogPanel(logPanel.current); else logPanel.current?.collapse(); return n; }); }}
             title="Show compile log"
-            className={cx(errorsN ? 'text-red-600' : warnN ? 'text-amber-600' : '')}
+            active={logOpen}
+            className="!h-10 !px-2.5"
           >
-            {errorsN ? `⛔ ${errorsN}` : warnN ? `⚠ ${warnN}` : result?.ok ? '✓ Log' : 'Log'}
-          </Button>
-          <IconButton title="Share" onClick={() => setModal('share')}>👥</IconButton>
-          <IconButton title="Download project as ZIP" onClick={exportZip}>⬇</IconButton>
-          <IconButton title="Settings: compiler, main file, editor" onClick={() => setModal('settings')}>⚙</IconButton>
+            <Icon name="log" />
+            <span className="font-semibold">Log</span>
+            {errorsN ? (
+              <span className="bg-unam-red px-1.5 font-display text-[10.5px] font-bold text-white">{errorsN}</span>
+            ) : warnN ? (
+              <span className="bg-unam-yellow px-1.5 font-display text-[10.5px] font-bold text-ink">{warnN}</span>
+            ) : result?.ok ? (
+              <Icon name="check" className="h-3.5 w-3.5" />
+            ) : null}
+          </IconButton>
+          <span className="mx-1 h-6 w-px bg-slate-300 dark:bg-slate-700" aria-hidden />
+          <IconButton title="Share" onClick={() => setModal('share')}><Icon name="share" /></IconButton>
+          <IconButton title="Download project as ZIP" onClick={exportZip}><Icon name="download" /></IconButton>
+          <IconButton title="Settings: compiler, main file, editor" onClick={() => setModal('settings')}><Icon name="settings" /></IconButton>
           <ThemeToggle />
           <UserMenu />
         </div>
       </header>
 
       {!COMPILER_URL && engine.phase !== 'ready' && engine.phase !== 'idle' && (
-        <div className={cx('flex items-center gap-3 border-b px-3 py-1.5 text-xs', engine.phase === 'error' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300' : 'border-brand-100 bg-brand-50 text-brand-800 dark:border-slate-800 dark:bg-slate-900 dark:text-brand-100')} role="status">
-          {engine.phase === 'error' ? '⚠' : <Spinner className="h-3.5 w-3.5" />}
-          <span>{engine.message}</span>
+        <div className={cx('relative flex items-center gap-3 border-b px-4 py-1.5 text-[12px]', engine.phase === 'error' ? 'border-l-4 border-b-slate-200 border-l-unam-red bg-white dark:border-b-slate-800 dark:bg-slate-900' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900')} role="status">
+          {engine.phase === 'error' ? <Icon name="alert" className="h-4 w-4 text-unam-red" /> : <Spinner className="h-3.5 w-3.5" />}
+          <span className="tf-eyebrow !text-[9.5px] !text-ink dark:!text-white">TeX Live</span>
+          <span className="font-semibold">{engine.message.replace(/^(Downloading|Loading) TeX Live… ?/, (m) => (m.startsWith('Loading') ? 'Loading…' : 'Downloading '))}</span>
+          {engine.phase === 'loading' && <span className="hidden text-slate-500 md:inline">One-time download, then cached in this browser.</span>}
+          {engine.phase === 'error' && <button className="tf-link font-semibold" onClick={() => texEngine.init().catch(() => {})}>Retry</button>}
           {engine.percent !== undefined && engine.phase !== 'error' && (
-            <span className="h-1.5 w-48 overflow-hidden rounded-full bg-brand-100 dark:bg-slate-800"><span className="block h-full bg-brand-600 transition-all" style={{ width: `${engine.percent}%` }} /></span>
+            <span className="absolute inset-x-0 bottom-[-1px] h-[3px] bg-slate-100 dark:bg-slate-800"><span className="block h-full bg-unam-yellow transition-all" style={{ width: `${engine.percent}%` }} /></span>
           )}
-          {engine.phase === 'loading' && <span className="text-slate-500">This happens only once. TeX Live is then cached in this browser.</span>}
-          {engine.phase === 'error' && <button className="underline" onClick={() => texEngine.init().catch(() => {})}>Retry</button>}
         </div>
       )}
       {canEdit && <Toolbar getView={() => editor.current?.view() || null} onModal={setModal} disabled={!activeFile || !!isImage} />}
@@ -443,15 +469,21 @@ export default function Editor() {
             onSetMain={(f) => updateProject(projectId, { mainFile: f.path })}
           />
         </Panel>
-        <PanelResizeHandle className="w-1 bg-slate-200 dark:bg-slate-800" />
+        <PanelResizeHandle className="w-px bg-slate-300 dark:bg-slate-800" />
         <Panel defaultSize={50} minSize={25}>
           <PanelGroup direction="vertical" autoSaveId="texforge-editor-log-v2">
             <Panel minSize={30} className="flex flex-col">
+              <div className="tf-runhead">
+                <span className="tf-eyebrow">Source</span>
+                <span className="min-w-0 truncate font-mono text-[11.5px] text-slate-500">{activeFile?.path || '—'}</span>
+                {activeFile && activeFile.path === project.mainFile && <span className="bg-ink px-1 text-[8.5px] font-bold uppercase tracking-[.15em] text-unam-yellow dark:bg-unam-yellow dark:text-ink">Main</span>}
+                <span className="ml-auto hidden text-[11px] text-slate-400 xl:inline">Double-click the PDF to find its source line</span>
+              </div>
               <div className="relative min-h-0 flex-1 overflow-hidden">
                 <CodeEditor ref={editor} index={index} fontSize={prefs.editorFontSize} diagnostics={diagnostics} onChange={onChange} onCompile={() => compileRef.current()} onSave={() => saveAll().then(() => compileRef.current())} onSyncToPdf={syncToPdf} />
                 {isImage && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-auto bg-slate-100 p-6 dark:bg-slate-900">
-                    {imageUrl ? <img src={imageUrl} alt={activeFile!.name} className="max-h-[80%] max-w-full rounded shadow" /> : <p className="text-slate-500">No preview for this file type.</p>}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-auto bg-desk p-6 dark:bg-[#0c0c0d]">
+                    {imageUrl ? <img src={imageUrl} alt={activeFile!.name} className="tf-sheet tf-print max-h-[80%] max-w-full" /> : <p className="text-slate-500">No preview for this file type.</p>}
                     <p className="text-sm text-slate-500">{activeFile!.path} · {((activeFile!.size || 0) / 1024).toFixed(1)} KB</p>
                     {IMAGE_RE.test(activeFile!.path) && canEdit && (
                       <Button size="sm" onClick={() => { const last = files.find((f) => f.path === project.mainFile); if (last) openFile(last).then(() => setTimeout(() => insertAtCursor(`\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{${activeFile!.path}}\n  \\caption{}\n\\end{figure}\n`), 50)); }}>
@@ -462,13 +494,13 @@ export default function Editor() {
                 )}
               </div>
             </Panel>
-            <PanelResizeHandle className="h-1 bg-slate-200 dark:bg-slate-800" />
+            <PanelResizeHandle className="h-px bg-slate-300 dark:bg-slate-800" />
             <Panel ref={logPanel} defaultSize={0} minSize={15} collapsible collapsedSize={0} onCollapse={() => setLogOpen(false)} onExpand={() => setLogOpen(true)}>
               {logOpen && <CompileLog result={result} onJump={jumpTo} onClose={() => logPanel.current?.collapse()} />}
             </Panel>
           </PanelGroup>
         </Panel>
-        <PanelResizeHandle className="w-1 bg-slate-200 dark:bg-slate-800" />
+        <PanelResizeHandle className="w-px bg-slate-300 dark:bg-slate-800" />
         <Panel defaultSize={35} minSize={15}>
           <PdfViewer
             ref={pdfApi}
@@ -477,10 +509,17 @@ export default function Editor() {
             onDoubleClick={syncFromPdf}
             onSyncFromEditor={syncToPdf}
             emptyMessage={
-              <div>
-                <p className="text-base font-medium">Your PDF will appear here</p>
-                <p className="mt-1 text-sm">Press <kbd className="rounded border px-1">Ctrl</kbd>+<kbd className="rounded border px-1">Enter</kbd> or click <strong>Compile</strong>.</p>
-                <p className="mt-1 text-xs">TeX Live runs inside your browser. The first compile downloads about 120 MB once. Documents that use TikZ, pgfplots or biblatex fetch a larger bundle the first time.</p>
+              <div className="flex flex-col items-center">
+                <div className="tf-sheet tf-print relative flex aspect-[1/1.414] w-40 items-center justify-center px-4 text-[10.5px] italic text-slate-400">
+                  Your typeset pages will appear here.
+                  <span className="absolute bottom-2 text-[8px] not-italic">1</span>
+                </div>
+                <p className="mt-6 text-sm text-ink dark:text-white">
+                  Press <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> or <span className="tf-marker font-semibold">Compile</span>.
+                </p>
+                <p className="mt-2 max-w-xs text-xs leading-relaxed">
+                  TeX Live runs inside your browser. The first compile downloads about 120 MB once; TikZ, pgfplots or biblatex fetch a larger bundle the first time.
+                </p>
               </div>
             }
           />
@@ -555,7 +594,7 @@ export default function Editor() {
         <p className="text-sm">Delete <strong>{target?.path}</strong>? This can't be undone.</p>
       </Modal>
       {!canEdit && (
-        <div className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/80 px-3 py-1 text-xs text-white">
+        <div className="tf-print pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 border-l-4 border-unam-yellow bg-ink px-4 py-2 text-xs text-white">
           You have view access. Ask the owner for edit access.{' '}
           <button className="pointer-events-auto underline" onClick={() => nav('/')}>Projects</button>
         </div>

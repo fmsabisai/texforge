@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CompileResult, Diagnostic } from '../lib/types';
-import { cx, IconButton } from './ui';
+import { cx, Icon, IconButton } from './ui';
 
 type Tab = 'errors' | 'warnings' | 'raw';
 
@@ -38,59 +38,69 @@ export default function CompileLog({
 
   const list = (items: Diagnostic[], empty: string) =>
     items.length === 0 ? (
-      <p className="p-4 text-sm text-slate-500">{empty}</p>
+      <p className="flex items-center gap-2 p-4 text-sm text-slate-600 dark:text-slate-400">{empty}</p>
     ) : (
-      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+      <ol className="divide-y divide-slate-200 dark:divide-slate-800">
         {items.map((d, i) => {
           const hint = d.kind === 'error' ? hintFor(d.message) : undefined;
           return (
             <li key={i}>
-              <button className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60" onClick={() => onJump(d.file, d.line)}>
-                <div className="flex items-start gap-2 text-sm">
-                  <span className={cx('mt-0.5 rounded px-1.5 text-[11px] font-semibold uppercase', d.kind === 'error' ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300' : d.kind === 'badbox' ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300')}>
-                    {d.kind === 'badbox' ? 'box' : d.kind}
+              <button className="group w-full px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-900" onClick={() => onJump(d.file, d.line)}>
+                <div className="flex items-start gap-3 text-[13px]">
+                  <span
+                    className={cx(
+                      'mt-px flex h-5 min-w-9 shrink-0 items-center justify-center px-1 font-display text-[10.5px] font-bold tabular-nums',
+                      d.kind === 'error' ? 'bg-unam-red text-white' : d.kind === 'badbox' ? 'border border-slate-300 text-slate-500' : 'bg-unam-yellow text-ink',
+                    )}
+                    title={d.kind}
+                  >
+                    {(d.kind === 'error' ? 'E' : d.kind === 'badbox' ? 'B' : 'W') + (i + 1)}
                   </span>
-                  <span className="flex-1 break-words">{d.message}</span>
+                  <span className="flex-1 break-words leading-snug">{d.message}</span>
                   {d.file && (
-                    <span className="shrink-0 font-mono text-xs text-brand-700 underline dark:text-brand-500">
+                    <span className="shrink-0 font-mono text-[11.5px] text-slate-500 underline decoration-slate-300 underline-offset-2 group-hover:text-ink group-hover:decoration-unam-yellow group-hover:decoration-2 dark:group-hover:text-white">
                       {d.file}{d.line ? `:${d.line}` : ''}
                     </span>
                   )}
                 </div>
-                {hint && <p className="ml-14 mt-1 text-xs text-slate-600 dark:text-slate-400">💡 {hint}</p>}
-                {d.context && d.kind === 'error' && <pre className="ml-14 mt-1 overflow-x-auto rounded bg-slate-100 p-1.5 text-xs dark:bg-slate-900">{d.context.trim()}</pre>}
+                {hint && (
+                  <p className="ml-12 mt-1.5 border-l-2 border-unam-yellow pl-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    <span className="tf-eyebrow mr-1.5 !text-[9px] !text-ink dark:!text-white">Hint</span>{hint}
+                  </p>
+                )}
+                {d.context && d.kind === 'error' && <pre className="ml-12 mt-1.5 overflow-x-auto bg-slate-100 px-2 py-1.5 text-xs dark:bg-slate-900">{d.context.trim()}</pre>}
               </button>
             </li>
           );
         })}
-      </ul>
+      </ol>
     );
 
   const tabBtn = (id: Tab, label: string, n?: number) => (
     <button
       onClick={() => setTab(id)}
-      className={cx('h-full border-b-2 px-3 text-sm', tab === id ? 'border-brand-600 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200')}
+      className={cx('tf-eyebrow flex h-full items-center gap-1.5 border-b-2 px-3', tab === id ? 'border-unam-red !text-ink dark:!text-white' : 'border-transparent hover:!text-ink dark:hover:!text-white')}
     >
       {label}
-      {n !== undefined && <span className={cx('ml-1.5 rounded-full px-1.5 text-xs', n ? (id === 'errors' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white') : 'bg-slate-200 dark:bg-slate-800')}>{n}</span>}
+      {n !== undefined && <span className={cx('px-1.5 py-px font-display text-[10px] tabular-nums tracking-normal', n ? (id === 'errors' ? 'bg-unam-red text-white' : 'bg-unam-yellow text-ink') : 'bg-slate-200 text-slate-500 dark:bg-slate-800')}>{n}</span>}
     </button>
   );
 
   return (
-    <div className="flex h-full flex-col bg-white dark:bg-slate-950">
-      <div className="flex h-9 shrink-0 items-center border-b border-slate-200 px-1 dark:border-slate-800">
+    <div className="flex h-full flex-col border-t-2 border-ink bg-white dark:border-slate-300 dark:bg-slate-950">
+      <div className="flex h-9 shrink-0 items-center border-b border-slate-200 pl-1 pr-1 dark:border-slate-800">
         {tabBtn('errors', 'Errors', errors.length)}
         {tabBtn('warnings', 'Warnings', warnings.length)}
         {tabBtn('raw', 'Raw log')}
-        <span className="ml-auto mr-2 text-xs text-slate-500">
+        <span className="ml-auto mr-2 text-[11.5px] tabular-nums text-slate-500">
           {result?.durationMs ? `${(result.durationMs / 1000).toFixed(1)} s · ${result.engine}` : ''}
         </span>
-        <IconButton title="Hide log" onClick={onClose}>✕</IconButton>
+        <IconButton title="Hide log" onClick={onClose}><Icon name="close" /></IconButton>
       </div>
       <div className="flex-1 overflow-auto">
         {!result && <p className="p-4 text-sm text-slate-500">Compile to see messages here.</p>}
-        {result && result.error && <p className="m-3 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{result.error}</p>}
-        {result && tab === 'errors' && list(errors, result.ok ? '🎉 No errors. Your document compiled.' : 'No errors could be parsed. See the raw log.')}
+        {result && result.error && <p className="m-3 border-l-4 border-unam-red bg-slate-50 px-3 py-2.5 text-sm dark:bg-slate-900">{result.error}</p>}
+        {result && tab === 'errors' && list(errors, result.ok ? 'No errors. Your document compiled.' : 'No errors could be parsed. See the raw log.')}
         {result && tab === 'warnings' && list(warnings, 'No warnings.')}
         {result && tab === 'raw' && <pre className="whitespace-pre-wrap break-words p-3 font-mono text-xs leading-relaxed">{raw || '(empty)'}</pre>}
       </div>
