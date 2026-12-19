@@ -1,6 +1,6 @@
 [package]
 name = "texforge"
-version = "1.0.0"
+version = "1.1.0"
 description = "TeXForge desktop: unlimited, open LaTeX studio"
 authors = ["TeXForge contributors"]
 license = "MIT"
