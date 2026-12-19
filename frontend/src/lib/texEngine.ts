@@ -58,7 +58,7 @@ class TexEngine {
     if (m) {
       const loaded = +m[1];
       const total = +m[2];
-      const pct = total ? Math.round((loaded / total) * 100) : 0;
+      const pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
       this.set({ phase: this.status.phase === 'compiling' ? 'compiling' : 'loading', message: `Downloading TeX Live… ${(loaded / 1048576).toFixed(0)} / ${(total / 1048576).toFixed(0)} MB`, percent: pct });
     }
   }
