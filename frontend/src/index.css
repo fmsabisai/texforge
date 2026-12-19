@@ -62,3 +62,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 .unam-logo { background: #fff; padding: 4px 6px; border-radius: 6px; display: inline-flex; flex: none; }
 .unam-logo img { display: block; height: 100%; width: auto; }
 .brand-rule { border-bottom: 3px solid var(--color-gold); }
+
+/* Slim, unobtrusive scrollbars where content genuinely scrolls (long documents, PDF pages, file list). */
+* { scrollbar-width: thin; scrollbar-color: #c9c9cd transparent; }
+.dark * { scrollbar-color: #475569 transparent; }

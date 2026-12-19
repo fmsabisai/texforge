@@ -45,7 +45,7 @@ export function IconButton({ title, className, ...rest }: ButtonHTMLAttributes<H
       title={title}
       aria-label={title}
       className={cx(
-        'inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-sm text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800',
+        'inline-flex h-8 min-w-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md px-1.5 text-sm text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800',
         className,
       )}
       {...rest}

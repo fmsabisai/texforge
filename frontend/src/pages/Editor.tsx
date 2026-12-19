@@ -39,6 +39,13 @@ const SAVE_DELAY = 1200;
 const AUTO_COMPILE_DELAY = 2500;
 const IMAGE_RE = /\.(png|jpe?g|gif|svg|webp|bmp)$/i;
 
+/** Expand the compile-log pane to a readable height (it starts collapsed so the editor gets the space). */
+function openLogPanel(p: ImperativePanelHandle | null) {
+  if (!p) return;
+  p.expand();
+  if (p.getSize() < 25) p.resize(30);
+}
+
 export default function Editor() {
   const { projectId = '' } = useParams();
   const { user, prefs, setPrefs } = useSession();
@@ -212,13 +219,13 @@ export default function Editor() {
       synctex.current = r.synctex ? await parseSyncTex(r.synctex) : null;
       if (r.errors.length || !r.ok) {
         setLogOpen(true);
-        logPanel.current?.expand();
+        openLogPanel(logPanel.current);
       }
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
       setResult({ ok: false, error: (e as Error).message, pdf: null, synctex: null, errors: [], warnings: [], log: '' });
       setLogOpen(true);
-      logPanel.current?.expand();
+      openLogPanel(logPanel.current);
     } finally {
       if (compileAbort.current === ctrl) setCompiling(false);
     }
@@ -368,7 +375,7 @@ export default function Editor() {
   const bibTexts = files.filter((f) => f.path.endsWith('.bib')).map((f) => buffers.current.get(f.id) ?? f.content ?? '');
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col overflow-hidden">
       <header className="brand-rule flex h-14 shrink-0 items-center gap-2 bg-white px-3 dark:bg-slate-900">
         <Link to="/" title="All projects" className="flex items-center gap-3 rounded-md pr-2 hover:bg-slate-100 dark:hover:bg-slate-800"><UnamLogo className="h-12" /><span className="hidden lg:inline"><AppTitle compact /></span></Link>
         <input
@@ -394,7 +401,7 @@ export default function Editor() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { setLogOpen((o) => { const n = !o; if (n) logPanel.current?.expand(); else logPanel.current?.collapse(); return n; }); }}
+            onClick={() => { setLogOpen((o) => { const n = !o; if (n) openLogPanel(logPanel.current); else logPanel.current?.collapse(); return n; }); }}
             title="Show compile log"
             className={cx(errorsN ? 'text-red-600' : warnN ? 'text-amber-600' : '')}
           >
@@ -419,8 +426,9 @@ export default function Editor() {
           {engine.phase === 'error' && <button className="underline" onClick={() => texEngine.init().catch(() => {})}>Retry</button>}
         </div>
       )}
-      <PanelGroup direction="horizontal" autoSaveId="texforge-layout" className="flex-1">
-        <Panel defaultSize={16} minSize={10} collapsible className="border-r border-slate-200 dark:border-slate-800">
+      {canEdit && <Toolbar getView={() => editor.current?.view() || null} onModal={setModal} disabled={!activeFile || !!isImage} />}
+      <PanelGroup direction="horizontal" autoSaveId="texforge-layout-v2" className="min-h-0 flex-1">
+        <Panel defaultSize={15} minSize={10} collapsible className="border-r border-slate-200 dark:border-slate-800">
           <FileTree
             files={files}
             activeId={activeId}
@@ -436,11 +444,10 @@ export default function Editor() {
           />
         </Panel>
         <PanelResizeHandle className="w-1 bg-slate-200 dark:bg-slate-800" />
-        <Panel defaultSize={42} minSize={20}>
-          <PanelGroup direction="vertical" autoSaveId="texforge-editor-log">
+        <Panel defaultSize={50} minSize={25}>
+          <PanelGroup direction="vertical" autoSaveId="texforge-editor-log-v2">
             <Panel minSize={30} className="flex flex-col">
-              {canEdit && <Toolbar getView={() => editor.current?.view() || null} onModal={setModal} disabled={!activeFile || !!isImage} />}
-              <div className="relative flex-1 overflow-hidden">
+              <div className="relative min-h-0 flex-1 overflow-hidden">
                 <CodeEditor ref={editor} index={index} fontSize={prefs.editorFontSize} diagnostics={diagnostics} onChange={onChange} onCompile={() => compileRef.current()} onSave={() => saveAll().then(() => compileRef.current())} onSyncToPdf={syncToPdf} />
                 {isImage && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-auto bg-slate-100 p-6 dark:bg-slate-900">
@@ -456,13 +463,13 @@ export default function Editor() {
               </div>
             </Panel>
             <PanelResizeHandle className="h-1 bg-slate-200 dark:bg-slate-800" />
-            <Panel ref={logPanel} defaultSize={28} minSize={12} collapsible collapsedSize={0} onCollapse={() => setLogOpen(false)} onExpand={() => setLogOpen(true)}>
+            <Panel ref={logPanel} defaultSize={0} minSize={15} collapsible collapsedSize={0} onCollapse={() => setLogOpen(false)} onExpand={() => setLogOpen(true)}>
               {logOpen && <CompileLog result={result} onJump={jumpTo} onClose={() => logPanel.current?.collapse()} />}
             </Panel>
           </PanelGroup>
         </Panel>
         <PanelResizeHandle className="w-1 bg-slate-200 dark:bg-slate-800" />
-        <Panel defaultSize={42} minSize={15}>
+        <Panel defaultSize={35} minSize={15}>
           <PdfViewer
             ref={pdfApi}
             data={pdf}

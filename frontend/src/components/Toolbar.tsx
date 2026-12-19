@@ -11,7 +11,7 @@ export default function Toolbar({ getView, onModal, disabled }: { getView: () =>
   };
   const sep = <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-700" />;
   return (
-    <div className="flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-slate-200 bg-white px-2 dark:border-slate-800 dark:bg-slate-950" role="toolbar" aria-label="Formatting">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-800 dark:bg-slate-950" role="toolbar" aria-label="Formatting">
       <IconButton disabled={disabled} title="Bold (Ctrl+B)" className="font-bold" onClick={run((v) => wrapSelection(v, '\\textbf{', '}', 'bold text'))}>B</IconButton>
       <IconButton disabled={disabled} title="Italic (Ctrl+I)" className="italic" onClick={run((v) => wrapSelection(v, '\\textit{', '}', 'italic text'))}>I</IconButton>
       <IconButton disabled={disabled} title="Underline" className="underline" onClick={run((v) => wrapSelection(v, '\\underline{', '}', 'text'))}>U</IconButton>
