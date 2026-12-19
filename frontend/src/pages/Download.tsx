@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GITHUB_REPO } from '../lib/firebase';
-import { Button, Logo, Spinner } from '../components/ui';
+import { AppTitle, Button, Spinner, UnamLogo } from '../components/ui';
 
 interface Asset {
   name: string;
@@ -34,24 +34,24 @@ export default function Download() {
 
   return (
     <div className="min-h-full bg-slate-50 dark:bg-slate-950">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <Link to="/" className="flex items-center gap-2.5 text-lg font-bold">
-          <Logo /> TeXForge
+      <header className="brand-rule bg-white dark:bg-slate-900"><div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-2">
+        <Link to="/" className="flex items-center gap-3" aria-label="UNAM TeXForge home">
+          <UnamLogo className="h-14" /> <AppTitle />
         </Link>
         <Link to="/" className="text-sm font-medium text-brand-700 dark:text-brand-500">Open the web app →</Link>
-      </header>
-      <main className="mx-auto max-w-5xl px-6 pb-16">
-        <h1 className="text-3xl font-bold">Get TeXForge for Windows</h1>
+      </div></header>
+      <main className="mx-auto max-w-5xl px-6 pb-16 pt-8">
+        <h1 className="text-3xl font-bold">Get UNAM TeXForge for Windows</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Pick one of two ways: install the web app straight from your browser, or download a native installer.
           {tag && <> Latest release: <strong>{tag}</strong>.</>}
         </p>
 
-        <section className="mt-8 rounded-2xl border border-brand-500/40 bg-brand-50 p-6 dark:bg-brand-800/10">
+        <section className="mt-8 rounded-2xl border border-brand-500 bg-brand-50 p-6 dark:bg-slate-900">
           <h2 className="text-lg font-semibold">Option 1: Install from the browser (all PCs)</h2>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-            Open TeXForge in Microsoft Edge or Google Chrome, then click the <strong>Install</strong> icon in the address bar
-            (or <em>Menu → Apps → Install TeXForge</em>). It runs natively on both x64 and ARM64 and updates itself.
+            Open UNAM TeXForge in Microsoft Edge or Google Chrome, then click the <strong>Install</strong> icon in the address bar
+            (or <em>Menu → Apps → Install UNAM TeXForge</em>). It runs natively on both x64 and ARM64 and updates itself.
           </p>
         </section>
 

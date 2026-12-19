@@ -39,7 +39,7 @@ export default function InstallBanner() {
       <div className="flex gap-3">
         <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-lg" />
         <div className="text-sm">
-          <p className="font-semibold">Install TeXForge on this PC</p>
+          <p className="font-semibold">Install UNAM TeXForge on this PC</p>
           <p className="mt-0.5 text-slate-600 dark:text-slate-400">
             Opens in its own window from the Start menu. Works on Windows x64 and ARM64. Prefer a native installer?{' '}
             <Link to="/download" className="text-brand-700 underline dark:text-brand-500">Download it</Link>.

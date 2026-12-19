@@ -13,7 +13,7 @@ export function Spinner({ className = 'h-4 w-4' }: { className?: string }) {
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-brand-700/50',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-brand-700',
   secondary:
     'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
   ghost: 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
@@ -111,8 +111,26 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export const inputCls =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-950';
 
-export function Logo({ className = 'h-7 w-7' }: { className?: string }) {
-  return <img src="/favicon.svg" alt="" className={className} />;
+/** Official UNAM primary lock-up: unaltered, on a white field with clear space (UNAM Brand Style Guide). */
+export function UnamLogo({ className = 'h-14' }: { className?: string }) {
+  return (
+    <span className={cx('unam-logo', className)}>
+      <img src="/brand/unam-logo-vertical.png" alt="University of Namibia" width={354} height={388} />
+    </span>
+  );
+}
+
+/** Product name set beside the UNAM logo, separated by a rule. */
+export function AppTitle({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span className="h-8 w-px bg-slate-300 dark:bg-slate-700" aria-hidden />
+      <span className="flex flex-col leading-tight">
+        <span className="font-display text-lg font-bold text-brand-700 dark:text-white">TeXForge</span>
+        {!compact && <span className="font-tagline text-[11px] tracking-wide text-slate-500 dark:text-slate-400">UNAM LaTeX Studio</span>}
+      </span>
+    </span>
+  );
 }
 
 export function Avatar({ src, name, className = 'h-8 w-8' }: { src?: string | null; name?: string | null; className?: string }) {

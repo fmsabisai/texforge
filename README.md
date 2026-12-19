@@ -1,6 +1,8 @@
-# TeXForge
+<p align="center"><img src="frontend/public/brand/unam-logo-vertical.png" alt="University of Namibia" width="120"></p>
 
-**An unlimited, open, Overleaf-style LaTeX studio that runs TeX Live 2026 in your browser.**
+# UNAM TeXForge
+
+**The University of Namibia's unlimited, open, Overleaf-style LaTeX studio. TeX Live 2026 runs in your browser.**
 
 **Web app:** https://texforge-studio.web.app &nbsp;·&nbsp; **Windows installers:** [latest release](https://github.com/fmsabisai/texforge/releases/latest) &nbsp;·&nbsp; **License:** MIT
 
@@ -113,6 +115,17 @@ npm run dev                               # http://localhost:5173
 - `windows-11-arm` for **aarch64-pc-windows-msvc**
 
 It uploads the `.exe` (NSIS) and `.msi` (WiX) installers to the GitHub Release. The Download page in the app lists them for the visitor's architecture.
+
+## UNAM branding
+
+The look follows the UNAM Brand Style Guide, the same way as the other UNAM apps:
+
+- **Logo:** the official primary lock-up, unaltered, always on a white field with clear space around it (`frontend/public/brand/`). The app icon is a separate product mark in UNAM colours, so the logo itself is never cropped or recoloured.
+- **Colour:** red `#E11B22`, yellow `#FEC017` and Cool Gray 9 `#6D6F71`. Red is never tinted; neutral greys are used for light backgrounds instead. Light theme is the default, and dark mode stays available.
+- **Type:** Century Gothic, then Arial, the guide's fonts for electronic media. Avalon (headings) and Gotham Book (taglines) are used where a licensed copy is installed; the font files are not part of this repository.
+- **Templates:** the UNAM Report, UNAM Beamer Slides and UNAM Lab Handout templates use the UNAM colours and include the logo.
+
+The UNAM name and logo belong to the University of Namibia.
 
 ## Licenses
 

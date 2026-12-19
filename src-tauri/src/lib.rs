@@ -13,7 +13,7 @@ pub fn run() {
         .setup(|app| {
             let url: tauri::Url = APP_URL.parse().expect("TEXFORGE_URL must be a valid URL");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("TeXForge")
+                .title("UNAM TeXForge")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(900.0, 600.0)
                 .center()

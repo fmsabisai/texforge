@@ -71,7 +71,7 @@ export interface UserPrefs {
   autoCompile: boolean;
 }
 
-export const DEFAULT_PREFS: UserPrefs = { theme: 'system', editorFontSize: 14, autoCompile: false };
+export const DEFAULT_PREFS: UserPrefs = { theme: 'light', editorFontSize: 14, autoCompile: false };
 
 export const TEXT_EXTENSIONS = [
   'tex', 'ltx', 'sty', 'cls', 'bib', 'bst', 'bbx', 'cbx', 'lbx', 'dtx', 'ins', 'def', 'cfg', 'clo',

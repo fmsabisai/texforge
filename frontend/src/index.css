@@ -1,24 +1,31 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* UNAM Brand Style Guide: red #E11B22 (no tints), yellow #FEC017, Cool Gray 9 #6D6F71.
+   Type for electronic media: Century Gothic, then Arial. Avalon (headings) and Gotham Book
+   (taglines) are used when a licensed copy is installed; the font files are not published. */
 @theme {
-  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Century Gothic", "CenturyGothic", "AppleGothic", Arial, sans-serif;
+  --font-display: "Avalon", "Century Gothic", "CenturyGothic", Arial, sans-serif;
+  --font-tagline: "Gotham Book", "Century Gothic", Arial, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, monospace;
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
+  --color-brand-50: #f6f6f7;   /* neutral panel (no red tints) */
+  --color-brand-100: #ececef;  /* neutral selected state */
+  --color-brand-500: #fec017;  /* UNAM yellow: accents, focus */
+  --color-brand-600: #e11b22;  /* UNAM red */
+  --color-brand-700: #e11b22;  /* UNAM red */
+  --color-brand-800: #b8141a;  /* red, pressed / hover */
+  --color-gold: #fec017;
+  --color-slate-500: #6d6f71;  /* Cool Gray 9 */
 }
 
 :root {
-  --cm-keyword: #0f766e; --cm-tag: #7c3aed; --cm-atom: #b45309; --cm-bracket: #64748b;
+  --cm-keyword: #b8141a; --cm-tag: #7c3aed; --cm-atom: #b45309; --cm-bracket: #64748b;
   --cm-comment: #94a3b8; --cm-string: #15803d; --cm-number: #c2410c; --cm-variable: #1d4ed8; --cm-meta: #be185d;
   color-scheme: light;
 }
 .dark {
-  --cm-keyword: #5eead4; --cm-tag: #c4b5fd; --cm-atom: #fbbf24; --cm-bracket: #94a3b8;
+  --cm-keyword: #ff8a8e; --cm-tag: #c4b5fd; --cm-atom: #fbbf24; --cm-bracket: #94a3b8;
   --cm-comment: #64748b; --cm-string: #86efac; --cm-number: #fdba74; --cm-variable: #93c5fd; --cm-meta: #f9a8d4;
   color-scheme: dark;
 }
@@ -34,17 +41,24 @@ body { margin: 0; font-family: var(--font-sans); -webkit-font-smoothing: antiali
 .dark .cm-activeLine { background: #111a2e; }
 .dark .cm-activeLineGutter { background: #111a2e; color: #94a3b8; }
 .dark .cm-selectionBackground, .dark .cm-focused .cm-selectionBackground, .dark ::selection { background: #1e3a5f !important; }
-.dark .cm-cursor { border-left-color: #5eead4; }
+.dark .cm-cursor { border-left-color: #fec017; }
 .dark .cm-tooltip { background: #0f172a; border-color: #334155; color: #e2e8f0; }
-.dark .cm-tooltip-autocomplete ul li[aria-selected] { background: #0f766e; color: white; }
+.dark .cm-tooltip-autocomplete ul li[aria-selected] { background: #e11b22; color: white; }
 .dark .cm-panels { background: #0f172a; color: #e2e8f0; }
 .dark .cm-foldPlaceholder { background: #1e293b; border-color: #334155; color: #94a3b8; }
 .cm-sync-flash { animation: syncflash 1.6s ease-out; }
-@keyframes syncflash { from { background: rgba(20, 184, 166, 0.45); } to { background: transparent; } }
+@keyframes syncflash { from { background: rgba(254, 192, 23, 0.5); } to { background: transparent; } }
 
 .pdf-page { box-shadow: 0 1px 3px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08); background: white; position: relative; margin: 0 auto 14px; }
-.pdf-marker { position: absolute; left: 0; right: 0; height: 3px; background: #14b8a6; box-shadow: 0 0 10px #14b8a6; animation: markerfade 2s forwards; pointer-events: none; }
+.pdf-marker { position: absolute; left: 0; right: 0; height: 3px; background: #fec017; box-shadow: 0 0 10px #fec017; animation: markerfade 2s forwards; pointer-events: none; }
 @keyframes markerfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 
 [data-panel-resize-handle-id] { transition: background .15s; }
-[data-panel-resize-handle-id][data-resize-handle-state="hover"], [data-panel-resize-handle-id][data-resize-handle-state="drag"] { background: #14b8a6; }
+[data-panel-resize-handle-id][data-resize-handle-state="hover"], [data-panel-resize-handle-id][data-resize-handle-state="drag"] { background: #fec017; }
+
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+/* Official UNAM logo: unaltered, always on white with clear space around it. */
+.unam-logo { background: #fff; padding: 4px 6px; border-radius: 6px; display: inline-flex; flex: none; }
+.unam-logo img { display: block; height: 100%; width: auto; }
+.brand-rule { border-bottom: 3px solid var(--color-gold); }

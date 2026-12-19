@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { signInWithGoogle } from '../lib/firebase';
 import { useSession } from '../lib/session';
-import { Button, Logo, Spinner } from '../components/ui';
+import { AppTitle, Button, Spinner, UnamLogo } from '../components/ui';
 
 const FEATURES = [
   ['TeX Live 2026 in your browser', 'TikZ, PGFPlots, biblatex, beamer, tcolorbox and thousands more packages, plus your own .cls/.sty files.'],
@@ -38,23 +38,27 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-brand-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2.5 text-lg font-bold">
-          <Logo /> TeXForge
+    <div className="min-h-full bg-white dark:bg-slate-950">
+      <header className="brand-rule bg-white dark:bg-slate-900">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-3">
+            <UnamLogo className="h-20" />
+            <AppTitle />
+          </div>
+          <Link to="/download" className="text-sm font-medium text-slate-600 hover:text-brand-700 dark:text-slate-300">
+            Desktop app
+          </Link>
         </div>
-        <Link to="/download" className="text-sm font-medium text-slate-600 hover:text-brand-700 dark:text-slate-300">
-          Desktop app
-        </Link>
       </header>
       <main className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-8 lg:grid-cols-2">
         <section>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Write LaTeX <span className="text-brand-700 dark:text-brand-500">without limits</span>.
+          <p className="font-tagline text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">University of Namibia</p>
+          <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">
+            Write LaTeX <span className="text-brand-700">without limits</span>.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-400">
-            TeXForge is a free, open-source LaTeX studio. Your projects sync to the cloud, and TeX Live compiles your
-            document right inside your browser.
+            UNAM TeXForge is a free, open-source LaTeX studio for UNAM students, staff and researchers. Your
+            projects sync to the cloud, and TeX Live compiles your document right inside your browser.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button variant="primary" className="h-11 px-5 text-base" onClick={go} disabled={busy || loading}>
@@ -67,7 +71,7 @@ export default function Login() {
         </section>
         <section className="grid gap-3 sm:grid-cols-2">
           {FEATURES.map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <div key={t} className="rounded-xl border border-slate-200 border-t-4 border-t-brand-500 bg-white p-4 dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900">
               <h3 className="font-semibold">{t}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{d}</p>
             </div>
@@ -75,7 +79,7 @@ export default function Login() {
         </section>
       </main>
       <footer className="pb-6 text-center text-xs text-slate-500">
-        MIT licensed ·{' '}
+        The UNAM name and logo belong to the University of Namibia · MIT licensed ·{' '}
         <a className="underline" href="https://github.com/fmsabisai/texforge" target="_blank" rel="noreferrer">
           Source on GitHub
         </a>

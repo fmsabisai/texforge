@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TeXForge",
+  "productName": "UNAM TeXForge",
   "version": "1.0.0",
   "identifier": "app.texforge.desktop",
   "build": {
@@ -15,10 +15,10 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis"],
-    "publisher": "TeXForge",
+    "publisher": "University of Namibia (UNAM)",
     "category": "Productivity",
-    "shortDescription": "Unlimited, open LaTeX studio",
-    "longDescription": "TeXForge is an Overleaf-style LaTeX editor with the full TeX Live distribution in the cloud.",
+    "shortDescription": "UNAM LaTeX studio",
+    "longDescription": "UNAM TeXForge is the University of Namibia's Overleaf-style LaTeX editor. TeX Live 2026 compiles on your own PC.",
     "copyright": "MIT License",
     "license": "MIT",
     "homepage": "https://github.com/fmsabisai/texforge",

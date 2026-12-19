@@ -33,7 +33,7 @@ import Toolbar, { type ToolbarModal } from '../components/Toolbar';
 import ThemeToggle from '../components/ThemeToggle';
 import { UserMenu } from './Dashboard';
 import { CitationModal, FigureModal, MathModal, PromptModal, SettingsModal, ShareModal, TableModal } from '../components/modals';
-import { Button, cx, IconButton, Logo, Modal, Spinner, toast } from '../components/ui';
+import { AppTitle, Button, cx, IconButton, Modal, Spinner, toast, UnamLogo } from '../components/ui';
 
 const SAVE_DELAY = 1200;
 const AUTO_COMPILE_DELAY = 2500;
@@ -369,8 +369,8 @@ export default function Editor() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900">
-        <Link to="/" title="All projects" className="flex items-center gap-2 rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800"><Logo className="h-6 w-6" /></Link>
+      <header className="brand-rule flex h-14 shrink-0 items-center gap-2 bg-white px-3 dark:bg-slate-900">
+        <Link to="/" title="All projects" className="flex items-center gap-3 rounded-md pr-2 hover:bg-slate-100 dark:hover:bg-slate-800"><UnamLogo className="h-12" /><span className="hidden lg:inline"><AppTitle compact /></span></Link>
         <input
           className="min-w-0 max-w-xs flex-shrink rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-slate-300 focus:border-brand-500 focus:outline-none dark:hover:border-slate-700"
           defaultValue={project.title}

@@ -24,7 +24,7 @@ function readLocalPrefs(): UserPrefs {
 export function applyTheme(theme: UserPrefs['theme']) {
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
-  localStorage.setItem('texforge-theme', theme === 'system' ? '' : theme);
+  localStorage.setItem('texforge-theme', theme);
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {

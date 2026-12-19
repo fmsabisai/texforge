@@ -5,14 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
-    <meta name="description" content="TeXForge: an unlimited, open, Overleaf-style LaTeX studio with full TeX Live." />
-    <title>TeXForge — LaTeX Studio</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="UNAM TeXForge: the University of Namibia's free, open, Overleaf-style LaTeX studio with TeX Live 2026 in the browser." />
+    <title>UNAM TeXForge — LaTeX Studio</title>
     <script>
       (function () {
         try {
           var t = localStorage.getItem('texforge-theme');
-          if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+          if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
         } catch (e) {}
       })();
     </script>

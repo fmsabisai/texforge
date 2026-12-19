@@ -85,7 +85,7 @@ export default function FileTree(props: Props) {
           key={f.id}
           className={cx(
             'group flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm',
-            active ? 'bg-brand-100 font-medium text-brand-800 dark:bg-brand-800/30 dark:text-brand-100' : 'hover:bg-slate-200 dark:hover:bg-slate-800',
+            active ? 'bg-brand-100 font-medium text-brand-800 dark:bg-slate-800 dark:text-brand-100' : 'hover:bg-slate-200 dark:hover:bg-slate-800',
           )}
           style={{ paddingLeft: 8 + depth * 14 + 14 }}
           onClick={() => props.onOpen(f)}

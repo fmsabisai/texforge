@@ -15,7 +15,7 @@ import {
 import { TEMPLATES, type Template } from '../lib/templates';
 import { filesFromZip, zipFromFiles, downloadBlob, safeFileName } from '../lib/zip';
 import type { Project } from '../lib/types';
-import { Avatar, Button, Field, IconButton, inputCls, Logo, Modal, Spinner, toast } from '../components/ui';
+import { AppTitle, Avatar, Button, Field, IconButton, inputCls, Modal, Spinner, toast, UnamLogo } from '../components/ui';
 import ThemeToggle from '../components/ThemeToggle';
 
 export default function Dashboard() {
@@ -46,7 +46,14 @@ export default function Dashboard() {
   const fromTemplate = async (t: Template, title: string) => {
     setBusy('Creating project…');
     try {
-      const id = await createProject(user, title || t.name, t.files, { mainFile: t.mainFile, engine: t.engine });
+      const assets = await Promise.all(
+        (t.assets || []).map(async (a) => {
+          const r = await fetch(a.url);
+          if (!r.ok) throw new Error(`Could not load template file ${a.path}`);
+          return { path: a.path, data: new Uint8Array(await r.arrayBuffer()) };
+        }),
+      );
+      const id = await createProject(user, title || t.name, [...t.files, ...assets], { mainFile: t.mainFile, engine: t.engine });
       nav(`/project/${id}`);
     } catch (e) {
       toast((e as Error).message, 'error');
@@ -94,10 +101,11 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-full bg-slate-50 dark:bg-slate-950">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-3">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold">
-            <Logo /> <span className="hidden sm:inline">TeXForge</span>
+      <header className="brand-rule sticky top-0 z-30 bg-white/95 backdrop-blur dark:bg-slate-900/95">
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-2">
+          <Link to="/" className="flex items-center gap-3" aria-label="UNAM TeXForge home">
+            <UnamLogo className="h-14" />
+            <span className="hidden sm:inline"><AppTitle /></span>
           </Link>
           <input
             className={inputCls + ' max-w-md'}
@@ -128,7 +136,7 @@ export default function Dashboard() {
           <section className="mt-6 space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Invitations</h2>
             {invites.map((p) => (
-              <div key={p.id} className="flex items-center gap-3 rounded-xl border border-brand-500/40 bg-brand-50 p-3 dark:bg-brand-800/10">
+              <div key={p.id} className="flex items-center gap-3 rounded-xl border border-brand-500 bg-brand-50 p-3 dark:bg-slate-900">
                 <span className="text-sm">
                   <strong>{p.ownerName || p.ownerEmail}</strong> invited you to <strong>{p.title}</strong> as {p.invites[email]}.
                 </span>

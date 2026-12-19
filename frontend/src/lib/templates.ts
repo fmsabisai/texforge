@@ -8,7 +8,14 @@ export interface Template {
   engine: Engine;
   mainFile: string;
   files: { path: string; content: string }[];
+  /** Binary files fetched from the app's own /public folder when the project is created. */
+  assets?: { path: string; url: string }[];
 }
+
+/** UNAM Brand Style Guide colours, for templates. */
+const UNAM_COLOURS = `\\definecolor{unamred}{HTML}{E11B22}
+\\definecolor{unamyellow}{HTML}{FEC017}
+\\definecolor{unamgrey}{HTML}{6D6F71}`;
 
 const BIB = `@book{knuth1984,
   author    = {Donald E. Knuth},
@@ -155,8 +162,8 @@ Summarise your findings here.
   },
   {
     id: 'report',
-    name: 'University Report',
-    description: 'Title page, table of contents, chapters, biblatex.',
+    name: 'UNAM Report',
+    description: 'UNAM title page with logo, contents, chapters, biblatex.',
     icon: '🏛️',
     engine: 'pdflatex',
     mainFile: 'main.tex',
@@ -173,18 +180,22 @@ Summarise your findings here.
 \\usepackage{setspace}
 \\usepackage[backend=biber,style=authoryear]{biblatex}
 \\addbibresource{references.bib}
-\\usepackage{hyperref}
+\\usepackage{xcolor}
+${UNAM_COLOURS}
+\\usepackage[colorlinks=true,linkcolor=unamred,citecolor=unamred,urlcolor=unamred]{hyperref}
 \\onehalfspacing
 
 \\begin{document}
 
 \\begin{titlepage}
   \\centering
-  {\\Large University Name\\par}
-  \\vspace{1cm}
+  % Official UNAM logo: keep it unaltered, on white, with clear space around it.
+  \\includegraphics[width=4cm]{figures/unam-logo.png}\\par
+  \\vspace{0.8cm}
   {\\large Faculty of Science\\par}
-  \\vspace{3cm}
-  {\\huge\\bfseries Project Report Title\\par}
+  {\\color{unamgrey}\\rule{0.6\\textwidth}{0.4pt}\\par}
+  \\vspace{2.5cm}
+  {\\huge\\bfseries\\color{unamred} Project Report Title\\par}
   \\vspace{1.5cm}
   {\\Large Student Name\\par}
   {\\large Student Number: 000000000\\par}
@@ -242,10 +253,11 @@ and the typesetting classics \\parencite{knuth1984, lamport1994}.
       },
       { path: 'references.bib', content: BIB },
     ],
+    assets: [{ path: 'figures/unam-logo.png', url: '/brand/unam-logo-vertical.png' }],
   },
   {
     id: 'beamer',
-    name: 'Beamer Presentation',
+    name: 'UNAM Beamer Slides',
     description: 'Slides with overlays, blocks, columns and TikZ.',
     icon: '📊',
     engine: 'pdflatex',
@@ -255,14 +267,26 @@ and the typesetting classics \\parencite{knuth1984, lamport1994}.
         path: 'main.tex',
         content: `\\documentclass[aspectratio=169]{beamer}
 \\usetheme{Madrid}
-\\usecolortheme{seahorse}
+${UNAM_COLOURS}
+\\setbeamercolor{structure}{fg=unamred}
+\\setbeamercolor{palette primary}{bg=unamred,fg=white}
+\\setbeamercolor{palette secondary}{bg=unamred!85!black,fg=white}
+\\setbeamercolor{palette tertiary}{bg=unamred!70!black,fg=white}
+\\setbeamercolor{title}{bg=unamred,fg=white}
+\\setbeamercolor{frametitle}{bg=white,fg=unamred}
+\\setbeamercolor{block title}{bg=unamred,fg=white}
+\\setbeamercolor{block body}{bg=unamgrey!10}
+\\setbeamercolor{item projected}{bg=unamred}
+\\setbeamertemplate{itemize item}{\\color{unamyellow}\\textbullet}
+% Official UNAM logo, on the white title slide only.
+\\titlegraphic{\\includegraphics[height=2.2cm]{figures/unam-logo.png}}
 \\usepackage{tikz}
 \\usepackage{booktabs}
 
 \\title{My Presentation}
 \\subtitle{Made with TeXForge}
 \\author{Your Name}
-\\institute{Your Institution}
+\\institute{University of Namibia}
 \\date{\\today}
 
 \\begin{document}
@@ -306,6 +330,7 @@ and the typesetting classics \\parencite{knuth1984, lamport1994}.
 `,
       },
     ],
+    assets: [{ path: 'figures/unam-logo.png', url: '/brand/unam-logo-vertical.png' }],
   },
   {
     id: 'cv',
@@ -374,7 +399,7 @@ Concise summary of who you are and what you are looking for.
   },
   {
     id: 'lab',
-    name: 'Lab Handout',
+    name: 'UNAM Lab Handout',
     description: 'Course handout with exercises, code listings and boxes.',
     icon: '🧪',
     engine: 'pdflatex',
@@ -393,27 +418,33 @@ Concise summary of who you are and what you are looking for.
 \\usepackage{fancyhdr}
 \\usepackage{hyperref}
 
+${UNAM_COLOURS}
+\\usepackage{graphicx}
 \\pagestyle{fancy}
 \\fancyhf{}
-\\lhead{Course Code -- Lab 1}
+\\renewcommand{\\headrule}{{\\color{unamyellow}\\hrule height 1.5pt}}
+\\lhead{\\color{unamgrey}University of Namibia \\textperiodcentered\\ Course Code -- Lab 1}
 \\rhead{\\today}
 \\cfoot{\\thepage}
 
 \\lstset{basicstyle=\\ttfamily\\small, frame=single, backgroundcolor=\\color{gray!8},
-  keywordstyle=\\color{teal}\\bfseries, commentstyle=\\color{gray}, numbers=left,
+  keywordstyle=\\color{unamred}\\bfseries, commentstyle=\\color{gray}, numbers=left,
   numberstyle=\\tiny, breaklines=true}
 
-\\newtcolorbox{goal}{colback=teal!5, colframe=teal!60!black, title=Learning goals}
-\\newtcolorbox{tip}{colback=yellow!8, colframe=orange!70!black, title=Tip}
+\\newtcolorbox{goal}{colback=white, colframe=unamred, title=Learning goals}
+\\newtcolorbox{tip}{colback=unamyellow!12, colframe=unamyellow!80!black, coltitle=black, title=Tip}
 \\newcounter{exercise}
 \\newenvironment{exercise}{\\refstepcounter{exercise}\\par\\medskip\\noindent\\textbf{Exercise \\theexercise.}\\ }{\\par\\medskip}
 
 \\begin{document}
 
-\\begin{center}
-  {\\LARGE\\bfseries Lab 1: Getting Started}\\\\[4pt]
-  {\\large Course Name}
-\\end{center}
+\\noindent
+\\begin{minipage}[c]{2.2cm}\\includegraphics[width=\\linewidth]{figures/unam-logo.png}\\end{minipage}\\hfill
+\\begin{minipage}[c]{0.75\\textwidth}\\raggedleft
+  {\\LARGE\\bfseries\\color{unamred} Lab 1: Getting Started}\\\\[4pt]
+  {\\large\\color{unamgrey} Course Name}
+\\end{minipage}
+\\par\\medskip
 
 \\begin{goal}
 \\begin{itemize}[nosep]
@@ -450,6 +481,7 @@ Read two integers $a$ and $b$ and print $a+b$ and $a \\times b$.
 `,
       },
     ],
+    assets: [{ path: 'figures/unam-logo.png', url: '/brand/unam-logo-vertical.png' }],
   },
 ];
 
